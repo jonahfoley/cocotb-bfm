@@ -154,26 +154,51 @@ class QueueAdapter(AsyncSourceAdapter[TxT]):
         self.queue = queue
 
 
+class _LegacyCapture(dict[str, Any]):
+    """Immutable attribute-accessible snapshot matching ``cocotb_bus.bus.Bus``."""
+
+    def __getattr__(self, name: str) -> Any:
+        if name in self:
+            return self[name]
+        raise RuntimeError(f"Signal {name} not present in bus")
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise RuntimeError("Modifying a bus capture is not supported")
+
+    def __delattr__(self, name: str) -> None:
+        raise RuntimeError("Modifying a bus capture is not supported")
+
+
 class LegacyBusShim(_RealCocotbBus):
     """Present a typed :class:`Bus` as a legacy ``cocotb_bus.bus.Bus``.
 
     - Subclasses ``cocotb_bus.bus.Bus`` when ``cocotb-bus`` is installed so
       ``isinstance(shim, cocotb_bus.bus.Bus)`` evaluates to ``True``.
-    - Populates ``_signals`` with all bound (non-``None``) signal handles, matching
-      real ``cocotb_bus.bus.Bus._add_signal``.
-    - Raises ``AttributeError`` when accessing an unbound optional signal so
+    - Populates ``_signals`` with all bound (non-``None``) signal handles (including
+      flattened sub-bus signals when ``flatten_sub_buses=True``), matching real
+      ``cocotb_bus.bus.Bus._add_signal``.
+    - Raises ``AttributeError`` when accessing an unbound optional signal or sub-bus so
       ``hasattr(shim, "tkeep")`` returns ``False`` (matching legacy ``cocotb-bus`` and
       preventing ``None.value`` crashes in ``cocotbext-*`` extensions).
+    - Implements self-contained ``drive()``, ``capture()``, and ``sample()`` so
+      behavior is identical whether or not ``cocotb-bus`` is installed.
     """
 
     def __init__(
-        self, bus: Bus, *, name: str | None = None, entity: Any = None
+        self,
+        bus: Bus,
+        *,
+        name: str | None = None,
+        entity: Any = None,
+        flatten_sub_buses: bool = True,
+        sub_bus_separator: str = "_",
     ) -> None:
         """Wrap ``bus`` without invoking ``cocotb_bus.bus.Bus.__init__``."""
         # Intentionally bypass cocotb_bus.bus.Bus.__init__ so handles come from `bus`.
         self._bus = bus
         self._name = name if name is not None else type(bus).__name__
         self._entity = entity
+        self._sub_shims: dict[str, LegacyBusShim] = {}
         specs = bus.signal_specs()
         self._signals: dict[str, Any] = {
             k: getattr(bus, k) for k in specs if getattr(bus, k) is not None
@@ -183,8 +208,40 @@ class LegacyBusShim(_RealCocotbBus):
             for k, s in specs.items()
             if s.optional and getattr(bus, k) is not None
         }
+        for sub_name, sub_spec in bus.sub_bus_specs().items():
+            sub_val = getattr(bus, sub_name)
+            if sub_val is None:
+                continue
+            sub_shim = LegacyBusShim(
+                sub_val,
+                name=f"{self._name}.{sub_name}",
+                entity=entity,
+                flatten_sub_buses=flatten_sub_buses,
+                sub_bus_separator=sub_bus_separator,
+            )
+            self._sub_shims[sub_name] = sub_shim
+            if flatten_sub_buses:
+                sep = (
+                    sub_spec.separator
+                    if sub_spec.separator is not None
+                    else sub_bus_separator
+                )
+                for sig_name, sig_hdl in sub_shim._signals.items():
+                    self._signals[f"{sub_name}{sep}{sig_name}"] = sig_hdl
+                if sub_spec.optional:
+                    for sig_name, sig_hdl in sub_shim._signals.items():
+                        self._optional_signals[f"{sub_name}{sep}{sig_name}"] = sig_hdl
+                else:
+                    for sig_name, sig_hdl in sub_shim._optional_signals.items():
+                        self._optional_signals[f"{sub_name}{sep}{sig_name}"] = sig_hdl
 
     def __getattr__(self, item: str) -> Any:
+        if item in self._sub_shims:
+            return self._sub_shims[item]
+        if item in self._bus.sub_bus_specs():
+            raise AttributeError(
+                f"Optional sub-bus {item!r} is not present on {self._name!r}"
+            )
         specs = self._bus.signal_specs()
         if item in specs:
             val = getattr(self._bus, item)
@@ -193,6 +250,8 @@ class LegacyBusShim(_RealCocotbBus):
                     f"Optional signal {item!r} is not present on {self._name!r}"
                 )
             return val
+        if item in self._signals:
+            return self._signals[item]
         return getattr(self._bus, item)
 
     def drive(self, obj: Any, strict: bool = False) -> None:
@@ -206,6 +265,30 @@ class LegacyBusShim(_RealCocotbBus):
                     )
                 continue
             hdl.value = getattr(obj, attr_name)
+
+    def capture(self) -> _LegacyCapture:
+        """Legacy ``cocotb_bus.bus.Bus.capture()`` compatibility."""
+        captured = _LegacyCapture()
+        for attr_name, hdl in self._signals.items():
+            captured[attr_name] = hdl.value
+        return captured
+
+    def sample(self, obj: Any, strict: bool = False) -> None:
+        """Legacy ``cocotb_bus.bus.Bus.sample(obj, strict=False)`` compatibility."""
+        entity_name = getattr(self._entity, "_name", None)
+        bus_label = f"{entity_name}.{self._name}" if entity_name else self._name
+        for attr_name, hdl in self._signals.items():
+            if not hasattr(obj, attr_name):
+                if strict:
+                    raise AttributeError(
+                        f"Unable to sample from {bus_label}: {type(obj).__qualname__} "
+                        f"is missing attribute {attr_name!r}"
+                    )
+                continue
+            try:
+                getattr(obj, attr_name).set_binstr(hdl.value.get_binstr())
+            except AttributeError:
+                setattr(obj, attr_name, hdl.value)
 
     def __repr__(self) -> str:
         return f"LegacyBusShim({self._bus!r})"
@@ -237,10 +320,21 @@ class LegacyMonitorShim(_RealCocotbMonitor):
 
 
 def as_legacy_bus(
-    bus: Bus, *, name: str | None = None, entity: Any = None
+    bus: Bus,
+    *,
+    name: str | None = None,
+    entity: Any = None,
+    flatten_sub_buses: bool = True,
+    sub_bus_separator: str = "_",
 ) -> LegacyBusShim:
     """Wrap a typed :class:`Bus` in a :class:`LegacyBusShim` for legacy code."""
-    return LegacyBusShim(bus, name=name, entity=entity)
+    return LegacyBusShim(
+        bus,
+        name=name,
+        entity=entity,
+        flatten_sub_buses=flatten_sub_buses,
+        sub_bus_separator=sub_bus_separator,
+    )
 
 
 def as_legacy_monitor(monitor: MonitorProtocol[Any]) -> LegacyMonitorShim:

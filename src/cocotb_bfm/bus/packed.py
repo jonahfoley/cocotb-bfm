@@ -6,7 +6,15 @@ import inspect
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Any, ClassVar, Self, dataclass_transform, get_type_hints
+from typing import (
+    Any,
+    ClassVar,
+    Self,
+    TypeVar,
+    dataclass_transform,
+    get_type_hints,
+    overload,
+)
 
 from cocotb.types import LogicArray
 
@@ -14,6 +22,9 @@ from cocotb_bfm.bus.base import write_handle_value
 from cocotb_bfm.bus.spec import MISSING
 from cocotb_bfm.bus.validation import handle_path, handle_width
 from cocotb_bfm.exceptions import BusBindingError, SignalWidthError
+
+_DefaultT = TypeVar("_DefaultT")
+_EnumT = TypeVar("_EnumT", bound=IntEnum)
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +51,34 @@ class _BitFieldMarker:
     default: Any = MISSING
     signed: bool = False
     enum_type: type[IntEnum] | None = None
+
+
+@overload
+def bitfield(
+    width: int,
+    *,
+    signed: bool = ...,
+    enum: None = ...,
+) -> Any: ...
+
+
+@overload
+def bitfield(
+    width: int,
+    *,
+    signed: bool = ...,
+    enum: type[_EnumT],
+) -> _EnumT: ...
+
+
+@overload
+def bitfield(
+    width: int,
+    *,
+    default: _DefaultT,
+    signed: bool = ...,
+    enum: type[IntEnum] | None = ...,
+) -> _DefaultT: ...
 
 
 def bitfield(
@@ -126,14 +165,33 @@ class PackedStruct:
                         signed=marker.signed,
                         enum_type=inferred_enum,
                     )
-                    raw_fields = [(n, m) for n, m in raw_fields if n != attr_name]
-                    raw_fields.append((attr_name, resolved_marker))
+                    existing_idx = next(
+                        (i for i, (n, _) in enumerate(raw_fields) if n == attr_name),
+                        None,
+                    )
+                    if existing_idx is not None:
+                        raw_fields[existing_idx] = (attr_name, resolved_marker)
+                    else:
+                        raw_fields.append((attr_name, resolved_marker))
                     delattr(cls, attr_name)
                 case _:
                     raise BusBindingError(
                         f"{cls.__name__}.{attr_name}: PackedStruct fields must use "
                         "bitfield(width)"
                     )
+
+        # Enforce PEP 681 / dataclass positional ordering: non-default fields cannot
+        # follow defaulted fields.
+        seen_default_field: str | None = None
+        for name, marker in raw_fields:
+            has_default = marker.default is not MISSING
+            if has_default and seen_default_field is None:
+                seen_default_field = name
+            elif not has_default and seen_default_field is not None:
+                raise BusBindingError(
+                    f"{cls.__name__}.{name}: non-default field cannot follow "
+                    f"defaulted field {seen_default_field!r} (PEP 681 dataclass rule)"
+                )
 
         total = sum(m.width for _, m in raw_fields)
         bit_pos = total
@@ -229,6 +287,9 @@ class PackedStruct:
             acc |= (raw & mask) << spec.lsb
         return acc
 
+    def __int__(self) -> int:
+        return self.to_int()
+
     def to_logic_array(self) -> LogicArray:
         """Pack all fields into a cocotb 2.0 :class:`~cocotb.types.LogicArray`."""
         return LogicArray.from_unsigned(self.to_int(), self._total_width)
@@ -252,6 +313,13 @@ class PackedStruct:
                     )
                 raw_int = arr.to_unsigned()
             case int() as integer:
+                max_val = (1 << cls._total_width) - 1
+                if not (0 <= integer <= max_val):
+                    ctx = f" ('{source}')" if source else ""
+                    raise ValueError(
+                        f"{cls.__name__}.unpack{ctx}: integer {integer} out of range "
+                        f"[0, {max_val}] for {cls._total_width}-bit struct"
+                    )
                 raw_int = integer
 
         kwargs: dict[str, Any] = {}

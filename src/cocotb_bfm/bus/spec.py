@@ -5,12 +5,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Any, TypeAlias
+from typing import TYPE_CHECKING, Any, TypeAlias, TypeVar, overload
 
 from cocotb.handle import LogicArrayObject, PackedObject
 
 if TYPE_CHECKING:
     from cocotb_bfm.bus.base import Bus
+
+DefaultT = TypeVar("DefaultT")
 
 VectorObject: TypeAlias = LogicArrayObject | PackedObject[Any]
 """Cross-version (cocotb 2.0/2.1+) and cross-language packed vector handle type."""
@@ -146,6 +148,35 @@ class _SubBusMarker:
     description: str = ""
 
 
+@overload
+def signal(
+    *,
+    hdl_name: str | None = ...,
+    aliases: Sequence[str] = ...,
+    direction: Direction = ...,
+    width: int | None = ...,
+    min_width: int | None = ...,
+    max_width: int | None = ...,
+    idle_value: Any = ...,
+    description: str = ...,
+) -> Any: ...
+
+
+@overload
+def signal(
+    *,
+    default: DefaultT,
+    hdl_name: str | None = ...,
+    aliases: Sequence[str] = ...,
+    direction: Direction = ...,
+    width: int | None = ...,
+    min_width: int | None = ...,
+    max_width: int | None = ...,
+    idle_value: Any = ...,
+    description: str = ...,
+) -> DefaultT: ...
+
+
 def signal(
     *,
     default: Any = MISSING,
@@ -161,7 +192,7 @@ def signal(
     """Declare signal metadata on a :class:`Bus` subclass.
 
     Recognized as a PEP 681 ``dataclass_transform`` field specifier so static type
-    checkers (``mypy``, ``pyright``, Pylance) preserve exact handle types and
+    checkers (``mypy``, ``ty``, ``pyright``, Pylance) preserve exact handle types and
     optionality on the resulting ``Bus`` class.
 
     Args:
@@ -176,6 +207,16 @@ def signal(
         idle_value: Value driven by :meth:`Bus.drive_idle` when resetting/initializing.
         description: Optional human-readable documentation string.
     """
+    if width is not None and width < 1:
+        raise ValueError(f"signal width must be >= 1, got {width}")
+    if min_width is not None and min_width < 1:
+        raise ValueError(f"signal min_width must be >= 1, got {min_width}")
+    if max_width is not None and max_width < 1:
+        raise ValueError(f"signal max_width must be >= 1, got {max_width}")
+    if min_width is not None and max_width is not None and min_width > max_width:
+        raise ValueError(
+            f"signal min_width ({min_width}) cannot exceed max_width ({max_width})"
+        )
     return _SignalMarker(
         default=default,
         hdl_name=hdl_name,
@@ -187,6 +228,27 @@ def signal(
         idle_value=idle_value,
         description=description,
     )
+
+
+@overload
+def sub_bus(
+    *,
+    hdl_name: str | None = ...,
+    aliases: Sequence[str] = ...,
+    separator: str | None = ...,
+    description: str = ...,
+) -> Any: ...
+
+
+@overload
+def sub_bus(
+    *,
+    default: DefaultT,
+    hdl_name: str | None = ...,
+    aliases: Sequence[str] = ...,
+    separator: str | None = ...,
+    description: str = ...,
+) -> DefaultT: ...
 
 
 def sub_bus(

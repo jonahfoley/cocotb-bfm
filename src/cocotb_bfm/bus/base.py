@@ -101,7 +101,7 @@ def _sub_bus_has_any_signal(
 @dataclass_transform(
     eq_default=False,
     frozen_default=True,
-    kw_only_default=False,
+    kw_only_default=True,
     field_specifiers=(signal, sub_bus),
 )
 class Bus:
@@ -170,14 +170,18 @@ class Bus:
                                 "annotated with a Bus subclass (or Optional)."
                             )
                         has_default = marker.default is not MISSING
-                        optional = hint_optional or marker.default is None
+                        if marker.default is None and not hint_optional:
+                            raise BusBindingError(
+                                f"{cls.__name__}.{attr_name}: default=None requires a "
+                                "nullable type annotation (e.g. 'SubBus | None')"
+                            )
                         sub_bus_specs[attr_name] = SubBusSpec(
                             attr_name=attr_name,
                             bus_type=sub_type,
                             hdl_name=marker.hdl_name
                             if marker.hdl_name is not None
                             else attr_name,
-                            optional=optional,
+                            optional=hint_optional,
                             has_default=has_default,
                             default=marker.default,
                             separator=marker.separator,
@@ -188,7 +192,11 @@ class Bus:
                         delattr(cls, attr_name)
                     case _SignalMarker() as sig_marker:
                         has_default = sig_marker.default is not MISSING
-                        optional = hint_optional or sig_marker.default is None
+                        if sig_marker.default is None and not hint_optional:
+                            raise BusBindingError(
+                                f"{cls.__name__}.{attr_name}: default=None requires a "
+                                "nullable type annotation (e.g. 'LogicObject | None')"
+                            )
                         signal_specs[attr_name] = SignalSpec(
                             attr_name=attr_name,
                             hdl_name=(
@@ -197,7 +205,7 @@ class Bus:
                                 else attr_name
                             ),
                             expected_types=expected_types,
-                            optional=optional,
+                            optional=hint_optional,
                             has_default=has_default,
                             default=sig_marker.default,
                             aliases=sig_marker.aliases,
@@ -212,12 +220,16 @@ class Bus:
                         delattr(cls, attr_name)
                     case _ if sub_type is not None:
                         has_default = raw_default is not MISSING
-                        optional = hint_optional or raw_default is None
+                        if raw_default is None and not hint_optional:
+                            raise BusBindingError(
+                                f"{cls.__name__}.{attr_name}: default=None requires a "
+                                "nullable type annotation (e.g. 'SubBus | None')"
+                            )
                         sub_bus_specs[attr_name] = SubBusSpec(
                             attr_name=attr_name,
                             bus_type=sub_type,
                             hdl_name=attr_name,
-                            optional=optional,
+                            optional=hint_optional,
                             has_default=has_default,
                             default=raw_default,
                         )
@@ -226,12 +238,16 @@ class Bus:
                             delattr(cls, attr_name)
                     case _:
                         has_default = raw_default is not MISSING
-                        optional = hint_optional or raw_default is None
+                        if raw_default is None and not hint_optional:
+                            raise BusBindingError(
+                                f"{cls.__name__}.{attr_name}: default=None requires a "
+                                "nullable type annotation (e.g. 'LogicObject | None')"
+                            )
                         signal_specs[attr_name] = SignalSpec(
                             attr_name=attr_name,
                             hdl_name=attr_name,
                             expected_types=expected_types,
-                            optional=optional,
+                            optional=hint_optional,
                             has_default=has_default,
                             default=raw_default,
                         )
@@ -242,58 +258,27 @@ class Bus:
                 if attr_name not in field_order:
                     field_order.append(attr_name)
 
-        # Enforce PEP 681 / dataclass ordering: required fields cannot follow defaulted
-        # fields.
-        seen_default_field: str | None = None
-        for name in field_order:
-            field_has_default = (
-                signal_specs[name].has_default
-                if name in signal_specs
-                else sub_bus_specs[name].has_default
-            )
-            if field_has_default and seen_default_field is None:
-                seen_default_field = name
-            elif not field_has_default and seen_default_field is not None:
-                raise BusBindingError(
-                    f"{cls.__name__}.{name}: non-default field cannot follow "
-                    f"defaulted field {seen_default_field!r} (PEP 681 dataclass rule)"
-                )
-
         cls._field_order = tuple(field_order)
         cls._signal_specs = signal_specs
         cls._sub_bus_specs = sub_bus_specs
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Bind signal and sub-bus handles directly and validate types and widths."""
+    def __init__(self, **kwargs: Any) -> None:
+        """Bind signal and sub-bus handles by keyword and validate types and widths."""
         strict_types = bool(kwargs.pop("_strict_types", False))
         field_order = self._field_order
-        if len(args) > len(field_order):
-            raise TypeError(
-                f"{type(self).__name__}() takes at most {len(field_order)} positional "
-                f"arguments but {len(args)} were given"
-            )
 
-        bound: dict[str, Any] = {}
-        for name, val in zip(field_order, args, strict=False):
-            bound[name] = val
-
-        for name, val in kwargs.items():
+        for name in kwargs:
             if name not in self._signal_specs and name not in self._sub_bus_specs:
                 cls_name = type(self).__name__
                 raise TypeError(
                     f"{cls_name}() got an unexpected keyword argument {name!r}"
                 )
-            if name in bound:
-                raise TypeError(
-                    f"{type(self).__name__}() got multiple values for argument {name!r}"
-                )
-            bound[name] = val
 
         for name in field_order:
             if name in self._signal_specs:
                 spec = self._signal_specs[name]
-                if name in bound:
-                    value = bound[name]
+                if name in kwargs:
+                    value = kwargs[name]
                 elif spec.has_default:
                     value = spec.default
                 else:
@@ -310,8 +295,8 @@ class Bus:
                 object.__setattr__(self, name, validated)
             else:
                 sub_spec = self._sub_bus_specs[name]
-                if name in bound:
-                    sub_val = bound[name]
+                if name in kwargs:
+                    sub_val = kwargs[name]
                 elif sub_spec.has_default:
                     sub_val = sub_spec.default
                 else:
@@ -725,6 +710,10 @@ def write_handle_value(
     handle: Any, value: Any, *, action: type[Any] | None = None
 ) -> None:
     """Assign ``value`` to ``handle``, optionally using a cocotb 2.0 write action."""
+    write_fn = getattr(value, "write_handle", None)
+    if callable(write_fn):
+        write_fn(handle, action=action)
+        return
     if action is not None:
         wrapped = action(value)
         set_fn = getattr(handle, "set", None)

@@ -493,6 +493,89 @@ class RegexResolver(SignalResolver):
                     return handle, tuple(attempted)
         return None, tuple(attempted)
 
+    def resolve_sub_bus(
+        self,
+        scope: Any,
+        spec: SubBusSpec,
+    ) -> SubBusResolution | None:
+        """Resolve a nested scope or regex-captured prefixed sub-bus."""
+        for candidate in spec.candidate_names:
+            child = lookup_child(
+                scope, candidate, case_insensitive=self.case_insensitive
+            )
+            if child is not None and _is_scope_like(child):
+                return SubBusResolution(
+                    scope=child,
+                    resolver=InterfaceResolver(case_insensitive=self.case_insensitive),
+                    dedicated_scope=True,
+                )
+        return SubBusResolution(
+            scope=scope,
+            resolver=_SubBusRegexResolver(self, spec),
+            dedicated_scope=False,
+        )
+
+
+class _SubBusRegexResolver(SignalResolver):
+    """Resolve sub-bus signals from keys already matched by a parent RegexResolver."""
+
+    def __init__(self, parent: RegexResolver, sub_spec: SubBusSpec) -> None:
+        self._parent = parent
+        self._sub_spec = sub_spec
+
+    def resolve_signal(
+        self,
+        scope: Any,
+        spec: SignalSpec,
+    ) -> tuple[Any | None, tuple[str, ...]]:
+        index = self._parent._build_index(scope)
+        seps = (
+            (self._sub_spec.separator,)
+            if self._sub_spec.separator is not None
+            else ("_", "")
+        )
+        attempted: list[str] = []
+        for sub_cand in self._sub_spec.candidate_names:
+            for sep in seps:
+                for sig_cand in spec.candidate_names:
+                    combined = f"{sub_cand}{sep}{sig_cand}"
+                    norm = (
+                        combined.lower() if self._parent.case_insensitive else combined
+                    )
+                    attempted.append(f"/{self._parent.pattern.pattern}/ -> {combined}")
+                    matched_key = index.get(norm)
+                    if matched_key is not None:
+                        handle = lookup_child(
+                            scope,
+                            matched_key,
+                            case_insensitive=self._parent.case_insensitive,
+                        )
+                        if handle is not None:
+                            return handle, tuple(attempted)
+        return None, tuple(attempted)
+
+
+class _BoundScopeResolver(SignalResolver):
+    """Delegate resolution to an inner resolver pinned to a fixed scope."""
+
+    def __init__(self, fixed_scope: Any, inner: SignalResolver) -> None:
+        self._fixed_scope = fixed_scope
+        self._inner = inner
+
+    def resolve_signal(
+        self,
+        scope: Any,
+        spec: SignalSpec,
+    ) -> tuple[Any | None, tuple[str, ...]]:
+        return self._inner.resolve_signal(self._fixed_scope, spec)
+
+    def resolve_sub_bus(
+        self,
+        scope: Any,
+        spec: SubBusSpec,
+    ) -> SubBusResolution | None:
+        return self._inner.resolve_sub_bus(self._fixed_scope, spec)
+
 
 class CompositeResolver(SignalResolver):
     """Try multiple resolvers in order, returning the first match."""
@@ -520,12 +603,37 @@ class CompositeResolver(SignalResolver):
         scope: Any,
         spec: SubBusSpec,
     ) -> SubBusResolution | None:
-        """Return the first sub-bus resolution across child resolvers."""
-        for resolver in self.resolvers:
-            result = resolver.resolve_sub_bus(scope, spec)
-            if result is not None:
-                return result
-        return None
+        """Compose sub-bus resolutions across child resolvers (preserving overrides)."""
+        results = [
+            res
+            for resolver in self.resolvers
+            if (res := resolver.resolve_sub_bus(scope, spec)) is not None
+        ]
+        if not results:
+            return None
+        if len(results) == 1:
+            return results[0]
+
+        chosen_scope = next(
+            (
+                res.scope
+                for res in results
+                if res.dedicated_scope and res.scope is not scope
+            ),
+            results[0].scope,
+        )
+        composed: list[SignalResolver] = []
+        for res in results:
+            if res.scope is chosen_scope:
+                composed.append(res.resolver)
+            else:
+                composed.append(res.resolver)
+                composed.append(_BoundScopeResolver(res.scope, res.resolver))
+        return SubBusResolution(
+            scope=chosen_scope,
+            resolver=CompositeResolver(composed),
+            dedicated_scope=any(res.dedicated_scope for res in results),
+        )
 
 
 def _is_scope_like(obj: Any) -> bool:

@@ -51,6 +51,24 @@ def format_diff(expected: Any, actual: Any) -> str:
         if diffs:
             return f"{type(expected).__name__} field mismatch:\n" + "\n".join(diffs)
 
+    bitfields_fn = getattr(type(expected), "bitfields", None)
+    if type(expected) is type(actual) and callable(bitfields_fn):
+        ps_diffs: list[str] = []
+        for spec in bitfields_fn():
+            exp_val = getattr(expected, spec.name)
+            act_val = getattr(actual, spec.name)
+            if exp_val != act_val:
+                exp_s = format_value(exp_val)
+                act_s = format_value(act_val)
+                ps_diffs.append(
+                    f"  .{spec.name} [{spec.msb}:{spec.lsb}]: "
+                    f"expected {exp_s}, got {act_s}"
+                )
+        if ps_diffs:
+            return f"{type(expected).__name__} bitfield mismatch:\n" + "\n".join(
+                ps_diffs
+            )
+
     match (expected, actual):
         case (Mapping() as exp_map, Mapping() as act_map):
             all_keys = list(dict.fromkeys([*exp_map.keys(), *act_map.keys()]))

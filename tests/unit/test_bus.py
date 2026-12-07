@@ -397,11 +397,21 @@ def test_pep681_default_vs_optional_and_field_ordering() -> None:
     )
     assert b_resolved.ready is None
 
-    # Subclassing with a non-default field after a defaulted field is rejected cleanly.
-    with pytest.raises(BusBindingError, match="non-default field cannot follow"):
+    # Subclassing with a required field after a defaulted field works cleanly under
+    # Option A (`kw_only_default=True`), while positional args are rejected.
+    class ExtendedRequiredBus(StreamBus):
+        must_have: LogicObject
 
-        class BadOrderBus(StreamBus):
-            must_have: LogicObject  # type: ignore[misc]  # ty: ignore[invalid-dataclass-field-order]
+    d = FakeLogicArrayObject("data", width=16)
+    mh = FakeLogicObject("must_have")
+    ext_req = ExtendedRequiredBus(valid=v, data=d, must_have=mh)
+    assert ext_req.must_have is mh
+    assert ext_req.ready is None
+    with pytest.raises(TypeError, match="positional"):
+        StreamBus(  # type: ignore[call-arg]  # ty: ignore[missing-argument]
+            v,  # ty: ignore[too-many-positional-arguments]
+            d,
+        )
 
 
 def test_negative_sv_indices_and_from_interface_map() -> None:
@@ -453,3 +463,183 @@ def check(dut: HierarchyObject) -> None:
     )
     assert proc.returncode != 0
     assert '"SmallBus" has no attribute "nonexistent_signal"' in proc.stdout
+
+
+def test_bus_inheritance_with_required_fields_and_mypy_default_type_safety(
+    tmp_path: Path,
+) -> None:
+    """Option A: Bus direct construction is keyword-only, subclassing a Bus with
+    optional signals to add required signals works at runtime and in mypy --strict,
+    and ``signal(default=None)`` without ``| None`` fails both at runtime and in mypy.
+    """
+
+    class AxisWithRequiredUserBus(StreamBus):
+        # Required signal added AFTER StreamBus's optional `ready` / `last`!
+        tuser: LogicArrayObject = signal(width=4)
+
+    v = FakeLogicObject("valid")
+    d = FakeLogicArrayObject("data", width=16)
+    u = FakeLogicArrayObject("tuser", width=4)
+
+    ext = AxisWithRequiredUserBus(valid=v, data=d, tuser=u)
+    assert ext.tuser is u
+    assert ext.ready is None
+
+    # Positional arguments are rejected cleanly by keyword-only Bus.__init__.
+    with pytest.raises(TypeError, match="positional"):
+        StreamBus(  # type: ignore[call-arg]  # ty: ignore[missing-argument]
+            v,  # ty: ignore[too-many-positional-arguments]
+            d,
+        )
+
+    # Invalid signal width parameters fail immediately at declaration time.
+    with pytest.raises(ValueError, match="width must be >= 1"):
+        signal(width=0)
+    with pytest.raises(ValueError, match=r"min_width.*cannot exceed max_width"):
+        signal(min_width=32, max_width=8)
+
+    # Forgetting `| None` with `default=None` is rejected at runtime...
+    with pytest.raises(BusBindingError, match="nullable type annotation"):
+
+        class MissingOptionalUnionBus(Bus):
+            ready: LogicObject = signal(  # type: ignore[assignment]  # ty: ignore[invalid-assignment]
+                default=None
+            )
+
+    # ...and statically by `mypy --strict`!
+    probe = tmp_path / "mypy_signal_default_check.py"
+    probe.write_text(
+        "from cocotb.handle import LogicArrayObject, LogicObject\n"
+        "from cocotb_bfm import Bus, signal\n"
+        "class BaseB(Bus):\n"
+        "    valid: LogicObject\n"
+        "    ready: LogicObject | None = signal(default=None)\n"
+        "class SubGood(BaseB):\n"
+        "    user: LogicArrayObject = signal(width=4)\n"
+        "class SubBad(Bus):\n"
+        "    ready: LogicObject = signal(default=None)\n",
+        encoding="utf-8",
+    )
+    proc = subprocess.run(
+        [sys.executable, "-m", "mypy", "--strict", str(probe)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode != 0
+    assert "SubBad" in proc.stdout or ":9: error:" in proc.stdout
+    assert "Incompatible types in assignment" in proc.stdout
+
+
+def test_partial_nested_sub_bus_overrides_and_regex_sub_bus() -> None:
+    """Partial ``overrides`` on a nested ``sub_bus`` must preserve the base resolver
+    for all non-overridden signals (both in ``from_interface`` and ``from_prefix``),
+    and ``from_regex`` must resolve nested sub-buses.
+    """
+    # 1. Partial override inside a nested SV interface sub-bus
+    nested_dut = FakeHierarchyObject(
+        "dut",
+        {
+            "tx": FakeHierarchyObject(
+                "tx",
+                {
+                    "valid": FakeLogicObject("valid"),
+                    "weird_data": FakeLogicArrayObject("weird_data", width=16),
+                    "ready": FakeLogicObject("ready"),
+                },
+            )
+        },
+    )
+    bound_if = DualBus.from_interface(
+        nested_dut,
+        overrides={"tx": {"data": "weird_data"}},
+    )
+    assert bound_if.tx.valid is nested_dut["tx"]["valid"]
+    assert bound_if.tx.data is nested_dut["tx"]["weird_data"]
+    assert bound_if.tx.ready is nested_dut["tx"]["ready"]
+    assert bound_if.rx is None
+
+    # 2. Partial override inside a flat prefixed sub-bus
+    flat_dut = FakeHierarchyObject(
+        "dut",
+        {
+            "m_tx_valid": FakeLogicObject("m_tx_valid"),
+            "custom_tx_data": FakeLogicArrayObject("custom_tx_data", width=16),
+        },
+    )
+    bound_pref = DualBus.from_prefix(
+        flat_dut,
+        "m",
+        overrides={"tx": {"data": "custom_tx_data"}},
+    )
+    assert bound_pref.tx.valid is flat_dut["m_tx_valid"]
+    assert bound_pref.tx.data is flat_dut["custom_tx_data"]
+
+    # 3. `from_regex` on a hierarchical Bus with `sub_bus()`
+    regex_dut = FakeHierarchyObject(
+        "dut",
+        {
+            "p0_tx_valid_o": FakeLogicObject("p0_tx_valid_o"),
+            "p0_tx_data_o": FakeLogicArrayObject("p0_tx_data_o", width=16),
+        },
+    )
+    bound_re = DualBus.from_regex(regex_dut, r"p0_(?P<signal>\w+)_[io]")
+    assert bound_re.tx.valid is regex_dut["p0_tx_valid_o"]
+    assert bound_re.tx.data is regex_dut["p0_tx_data_o"]
+    assert bound_re.rx is None
+
+
+def test_legacy_bus_shim_capture_sample_hierarchical_and_no_cocotb_bus(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """LegacyBusShim must support capture(), sample(strict=True) with entity=None,
+    hierarchical sub-buses, and environments where ``cocotb-bus`` is not installed.
+    """
+    import importlib
+
+    import cocotb_bfm.compat.adapters as adapters_mod
+
+    # 1. Works with entity=None for capture() and sample(strict=True)
+    bus = StreamBus.from_interface(_make_stream_scope(with_ready=True))
+    bus.valid.value = 1
+    bus.data.value = 0x55
+    shim = as_legacy_bus(bus, name="axis")
+
+    cap = shim.capture()
+    assert int(cap.valid) == 1
+    assert cap["data"].to_unsigned() == 0x55
+    with pytest.raises(RuntimeError):
+        cap.valid = 0
+
+    class PartialTarget:
+        valid: Any = 0
+        data: Any = 0
+
+    target = PartialTarget()
+    shim.sample(target, strict=False)
+    assert int(target.valid) == 1
+    with pytest.raises(AttributeError, match="ready"):
+        shim.sample(target, strict=True)
+
+    # 2. Hierarchical Bus populates flattened `_signals` and nested shims
+    dual = DualBus(tx=bus)
+    dual_shim = as_legacy_bus(dual, name="dual")
+    assert "tx_valid" in dual_shim._signals
+    assert "tx_data" in dual_shim._signals
+    assert dual_shim.tx.valid is bus.valid
+    assert not hasattr(dual_shim, "rx")
+
+    # 3. Identical capture()/sample()/drive() behavior when `cocotb_bus` is absent!
+    monkeypatch.setitem(sys.modules, "cocotb_bus", None)
+    monkeypatch.setitem(sys.modules, "cocotb_bus.bus", None)
+    monkeypatch.setitem(sys.modules, "cocotb_bus.monitors", None)
+    try:
+        importlib.reload(adapters_mod)
+        standalone_shim = adapters_mod.as_legacy_bus(bus, name="standalone")
+        assert int(standalone_shim.capture().valid) == 1
+        t2 = PartialTarget()
+        standalone_shim.sample(t2, strict=False)
+        assert t2.data.to_unsigned() == 0x55
+    finally:
+        monkeypatch.undo()
+        importlib.reload(adapters_mod)
