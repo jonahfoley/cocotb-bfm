@@ -39,13 +39,20 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+codegen = [
+    "pyslang>=10.0.0",
+]
 dev = [
     "cocotb-bus>=0.3.0",
-    "pytest>=8.0.0",
     "mypy>=1.11.0",
+    "pyslang>=10.0.0",
+    "pytest>=8.0.0",
     "ruff>=0.6.0",
     "ty>=1.0.0",
 ]
+
+[project.scripts]
+cocotb-bfm-codegen = "cocotb_bfm.utils.sv_codegen:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cocotb_bfm"]

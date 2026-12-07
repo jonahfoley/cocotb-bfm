@@ -92,3 +92,9 @@ Runnable Verilator examples live in [`examples/`](./examples/README.md):
 - [`examples/advanced_patterns`](examples/advanced_patterns/README.md) — `RegexResolver`, `MappingResolver`, `CompositeResolver`, interface arrays, custom `Component`, `Role`, `QueueAdapter`, `WindowMatcher`, and `UnorderedMatcher`
 - [`examples/avalon_mm_csr`](examples/avalon_mm_csr/README.md) — full Avalon-MM `RequestDriver` and CSR bank
 - [`examples/legacy_cocotb_bus_interop`](examples/legacy_cocotb_bus_interop/README.md) — interop with legacy `cocotb-bus` and `cocotbext-*`
+
+## Utilities (Optional)
+
+Standalone offline developer tools live under [`src/cocotb_bfm/utils/`](./src/cocotb_bfm/utils/README.md) and are kept separate from the core runtime BFM library:
+
+- **[`cocotb-bfm-codegen` (`cocotb_bfm.utils.sv_codegen`)](./src/cocotb_bfm/utils/README.md)** — `pyslang`-powered generator and CI drift checker (`--check` / `verify_packed_struct()`) that turns SystemVerilog `typedef struct packed` and `typedef enum` definitions into statically typed Python `PackedStruct` and `IntEnum` classes (`pip install "cocotb-bfm[codegen]"`).
