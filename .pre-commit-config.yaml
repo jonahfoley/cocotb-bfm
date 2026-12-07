@@ -31,3 +31,12 @@ repos:
         additional_dependencies:
           - cocotb>=2.0.0
           - cocotb-bus>=0.3.0
+
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty (Astral static type checker)
+        entry: uv run ty check
+        language: system
+        pass_filenames: false
+        types: [python]

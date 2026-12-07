@@ -93,11 +93,15 @@ def test_direct_constructor_and_optional_defaults() -> None:
 def test_direct_constructor_rejects_missing_or_extra_args() -> None:
     v = FakeLogicObject("valid")
     with pytest.raises(TypeError, match="missing required signal argument: 'data'"):
-        StreamBus(valid=v)  # type: ignore[call-arg]
+        StreamBus(valid=v)  # type: ignore[call-arg]  # ty: ignore[missing-argument]
 
     d = FakeLogicArrayObject("data", width=8)
     with pytest.raises(TypeError, match="unexpected keyword argument 'bogus'"):
-        StreamBus(valid=v, data=d, bogus=v)  # type: ignore[call-arg]
+        StreamBus(
+            valid=v,
+            data=d,
+            bogus=v,  # type: ignore[call-arg]  # ty: ignore[unknown-argument]
+        )
 
 
 def test_from_interface_and_aliases_and_overrides() -> None:
@@ -302,16 +306,18 @@ def test_sample_drive_direction_and_drive_idle() -> None:
 
     # Action wrapping works (Immediate).
     bus.drive({"valid": 0}, role=Role.INITIATOR, action=Immediate)
-    assert isinstance(bus.valid.last_action, Immediate)  # type: ignore[attr-defined]
+    assert isinstance(bus.valid, FakeLogicObject)
+    assert isinstance(bus.valid.last_action, Immediate)
 
     # drive_idle respects role.
-    bus.ready.value = 0  # type: ignore[union-attr]
+    assert bus.ready is not None
+    bus.ready.value = 0
     bus.valid.value = 1
     bus.drive_idle(role=Role.INITIATOR)
     assert int(bus.valid.value) == 0
-    assert int(bus.ready.value) == 0  # type: ignore[union-attr]
+    assert int(bus.ready.value) == 0
     bus.drive_idle(role=Role.TARGET)
-    assert int(bus.ready.value) == 1  # type: ignore[union-attr]
+    assert int(bus.ready.value) == 1
 
     # Unknown signal raises in strict mode, ignored in non-strict mode.
     with pytest.raises(BusBindingError, match="unknown signal"):
@@ -343,9 +349,9 @@ def test_legacy_bus_shim() -> None:
 def test_bus_immutability_prevents_forgot_value_footgun() -> None:
     bus = StreamBus.from_interface(_make_stream_scope())
     with pytest.raises(AttributeError, match=r"did you mean 'bus\.valid\.value = 1'"):
-        bus.valid = 1  # type: ignore[misc,assignment]
+        bus.valid = 1  # type: ignore[misc,assignment]  # ty: ignore[invalid-assignment]
     with pytest.raises(AttributeError, match="immutable"):
-        del bus.valid
+        del bus.valid  # ty: ignore[invalid-assignment]
 
 
 def test_optional_sub_bus_raises_on_partially_wired_rtl() -> None:
@@ -383,7 +389,7 @@ def test_pep681_default_vs_optional_and_field_ordering() -> None:
     # Direct constructor requires `ready` (matching PEP 681 / mypy), while resolver
     # still binds missing optional RTL signal to None!
     with pytest.raises(TypeError, match="missing required signal argument: 'ready'"):
-        NullableNoDefaultBus(valid=v)  # type: ignore[call-arg]
+        NullableNoDefaultBus(valid=v)  # type: ignore[call-arg]  # ty: ignore[missing-argument]
     b_direct = NullableNoDefaultBus(valid=v, ready=None)
     assert b_direct.ready is None
     b_resolved = NullableNoDefaultBus.from_interface(
@@ -395,7 +401,7 @@ def test_pep681_default_vs_optional_and_field_ordering() -> None:
     with pytest.raises(BusBindingError, match="non-default field cannot follow"):
 
         class BadOrderBus(StreamBus):
-            must_have: LogicObject  # type: ignore[misc]
+            must_have: LogicObject  # type: ignore[misc]  # ty: ignore[invalid-dataclass-field-order]
 
 
 def test_negative_sv_indices_and_from_interface_map() -> None:

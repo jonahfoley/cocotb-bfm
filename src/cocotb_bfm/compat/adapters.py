@@ -7,7 +7,7 @@ import inspect
 import logging
 from asyncio import CancelledError
 from collections.abc import Awaitable, Callable
-from typing import Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 import cocotb
 from cocotb.queue import Queue, QueueEmpty
@@ -19,17 +19,19 @@ from cocotb_bfm.components.monitor import MonitorProtocol
 
 TxT = TypeVar("TxT")
 
-try:
-    from cocotb_bus.bus import Bus as _RealCocotbBus  # type: ignore[import-untyped]
-except ModuleNotFoundError:
+if TYPE_CHECKING:
     _RealCocotbBus = object
-
-try:
-    from cocotb_bus.monitors import (  # type: ignore[import-untyped]
-        Monitor as _RealCocotbMonitor,
-    )
-except ModuleNotFoundError:
     _RealCocotbMonitor = object
+else:
+    try:
+        from cocotb_bus.bus import Bus as _RealCocotbBus
+    except ModuleNotFoundError:
+        _RealCocotbBus = object
+
+    try:
+        from cocotb_bus.monitors import Monitor as _RealCocotbMonitor
+    except ModuleNotFoundError:
+        _RealCocotbMonitor = object
 
 
 class AsyncSourceAdapter(Component, Generic[TxT]):
@@ -152,7 +154,7 @@ class QueueAdapter(AsyncSourceAdapter[TxT]):
         self.queue = queue
 
 
-class LegacyBusShim(_RealCocotbBus):  # type: ignore[misc]
+class LegacyBusShim(_RealCocotbBus):
     """Present a typed :class:`Bus` as a legacy ``cocotb_bus.bus.Bus``.
 
     - Subclasses ``cocotb_bus.bus.Bus`` when ``cocotb-bus`` is installed so
@@ -209,7 +211,7 @@ class LegacyBusShim(_RealCocotbBus):  # type: ignore[misc]
         return f"LegacyBusShim({self._bus!r})"
 
 
-class LegacyMonitorShim(_RealCocotbMonitor):  # type: ignore[misc]
+class LegacyMonitorShim(_RealCocotbMonitor):
     """Wrap any :class:`MonitorProtocol` as a ``cocotb_bus.monitors.Monitor``.
 
     Real ``cocotb_bus.scoreboard.Scoreboard.add_interface()`` performs an explicit

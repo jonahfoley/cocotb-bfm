@@ -58,7 +58,7 @@ def test_packed_struct_msb_lsb_layout_and_signed_fields() -> None:
 
 def test_packed_struct_range_and_width_validation() -> None:
     with pytest.raises(TypeError, match="missing required bitfield argument: 'offset'"):
-        SampleMeta(tag=1)  # type: ignore[call-arg]
+        SampleMeta(tag=1)  # type: ignore[call-arg]  # ty: ignore[missing-argument]
 
     with pytest.raises(ValueError, match="out of range"):
         SampleMeta(tag=16, offset=0)
@@ -106,7 +106,7 @@ def test_packed_struct_immutability_hash_xz_error_and_intenum() -> None:
 
     # Immutable after construction (preserving dict/set hash safety!)
     with pytest.raises(AttributeError, match="immutable"):
-        m.valid = 0  # type: ignore[misc]
+        m.valid = 0  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     # Clear error naming struct & handle path when X/Z bits are unpacked
     xz_handle = FakeLogicArrayObject("csr_meta", width=3, value="1x0", path="dut.meta")

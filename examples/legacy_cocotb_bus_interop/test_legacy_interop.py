@@ -21,7 +21,7 @@ using the **real** ``cocotb_bus`` package:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import cocotb
 from cocotb.clock import Clock
@@ -112,18 +112,22 @@ class LegacyStyleDriver(LegacyCocotbBusDriver):  # type: ignore[misc]
     """
 
     _signals: ClassVar[list[str]] = ["valid", "data", "ready"]
-    _optional_signals: ClassVar[list[str]] = ["keep"]
+    _optional_signals: ClassVar[list[str]] = [  # ty: ignore[incompatible-attribute-override]
+        "keep"
+    ]
 
     async def _driver_send(self, transaction: int, sync: bool = True) -> None:
-        self.bus.valid.value = 1
-        self.bus.data.value = transaction
-        if hasattr(self.bus, "keep"):
-            self.bus.keep.value = 1
+        bus: Any = self.bus
+        clk: Any = self.clock
+        bus.valid.value = 1
+        bus.data.value = transaction
+        if hasattr(bus, "keep"):
+            bus.keep.value = 1
         while True:
-            await RisingEdge(self.clock)
-            if int(self.bus.ready.value) == 1:
+            await RisingEdge(clk)
+            if int(bus.ready.value) == 1:
                 break
-        self.bus.valid.value = 0
+        bus.valid.value = 0
 
 
 class LegacyStyleMonitor(LegacyCocotbBusMonitor):  # type: ignore[misc]
@@ -133,17 +137,22 @@ class LegacyStyleMonitor(LegacyCocotbBusMonitor):  # type: ignore[misc]
     because ``BusMonitor`` already exposes ``name`` and ``add_callback()``.
     """
 
-    _signals: ClassVar[list[str]] = ["valid", "data", "ready"]
+    _signals: ClassVar[list[str]] = [  # ty: ignore[incompatible-attribute-override]
+        "valid",
+        "data",
+        "ready",
+    ]
 
     async def _monitor_recv(self) -> None:
+        bus: Any = self.bus
         while True:
             await RisingEdge(self.clock)
             if (
                 not self.in_reset
-                and int(self.bus.valid.value) == 1
-                and int(self.bus.ready.value) == 1
+                and int(bus.valid.value) == 1
+                and int(bus.ready.value) == 1
             ):
-                self._recv(ByteTx(data=self.bus.data.value.to_unsigned()))
+                self._recv(ByteTx(data=bus.data.value.to_unsigned()))
 
 
 class CocotbextStyleSink:

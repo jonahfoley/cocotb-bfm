@@ -34,9 +34,9 @@ class FakeLogicObject(LogicObject):
     def value(self, val: Any) -> None:
         self._val = Logic(val)
 
-    def set(self, action: Any) -> None:
-        self.last_action = action
-        inner = getattr(action, "value", action)
+    def set(self, value: Any) -> None:
+        self.last_action = value
+        inner = getattr(value, "value", value)
         self._val = Logic(inner)
 
 
@@ -69,9 +69,9 @@ class FakeLogicArrayObject(LogicArrayObject):
     def value(self, val: Any) -> None:
         self._val = LogicArray(val, self._width)
 
-    def set(self, action: Any) -> None:
-        self.last_action = action
-        inner = getattr(action, "value", action)
+    def set(self, value: Any) -> None:
+        self.last_action = value
+        inner = getattr(value, "value", value)
         self._val = LogicArray(inner, self._width)
 
 
@@ -96,12 +96,12 @@ class FakeHierarchyObject(HierarchyObject):
     def __getitem__(self, key: str) -> Any:
         return self._children[key]
 
-    def __getattr__(self, item: str) -> Any:
-        if item.startswith("_"):
-            raise AttributeError(item)
-        if item in self._children:
-            return self._children[item]
-        raise AttributeError(f"{self._path!r} has no attribute {item!r}")
+    def __getattr__(self, name: str) -> Any:
+        if name.startswith("_"):
+            raise AttributeError(name)
+        if name in self._children:
+            return self._children[name]
+        raise AttributeError(f"{self._path!r} has no attribute {name!r}")
 
 
 class FakeHierarchyArrayObject(HierarchyArrayObject[Any]):
@@ -126,14 +126,14 @@ class FakeHierarchyArrayObject(HierarchyArrayObject[Any]):
         self._range = hdl_range
 
     @property
-    def range(self) -> Range | None:  # type: ignore[override]
+    def range(self) -> Range | None:  # type: ignore[override]  # ty: ignore[incompatible-property-override]
         return self._range
 
     def __len__(self) -> int:
         return len(self._by_idx)
 
-    def __getitem__(self, idx: int) -> Any:
-        return self._by_idx[idx]
+    def __getitem__(self, key: int) -> Any:
+        return self._by_idx[key]
 
     def __iter__(self) -> Iterator[Any]:
         return iter(self._by_idx.values())

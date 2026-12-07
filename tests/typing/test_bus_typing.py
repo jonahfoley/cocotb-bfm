@@ -149,6 +149,8 @@ async def _check_component_and_scoreboard_types(
     assert_type(MetaStruct.unpack(0), MetaStruct)
 
     sb = Scoreboard(name="typed")
-    ch = sb.add_channel("packets", mon, matcher=KeyedMatcher(key=lambda p: p.tid))
+    ch = sb.add_channel(
+        "packets", mon, matcher=KeyedMatcher[Packet, int](key=lambda p: p.tid)
+    )
     assert_type(ch, Channel[Packet])
     ch.expect(Packet(tid=1, data=42))

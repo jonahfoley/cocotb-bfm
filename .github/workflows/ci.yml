@@ -39,6 +39,9 @@ jobs:
       - name: Mypy strict type check
         run: uv run mypy
 
+      - name: ty type check
+        run: uv run ty check
+
       - name: Build sdist & wheel and verify py.typed in clean venv
         run: |
           uv build

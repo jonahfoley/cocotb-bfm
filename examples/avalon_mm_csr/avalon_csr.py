@@ -29,6 +29,7 @@ from cocotb_bfm import (
     Monitor,
     PackedStruct,
     RequestDriver,
+    Reset,
     VectorObject,
     bitfield,
     signal,
@@ -250,8 +251,24 @@ class AvalonCsrMonitor(Monitor[AvalonCsrBus, AvalonObservedTx]):
     Automatically clears its pending-read FIFO on reset via :meth:`_on_reset`.
     """
 
-    def __init__(self, *args: object, **kwargs: object) -> None:
-        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+    def __init__(
+        self,
+        bus: AvalonCsrBus,
+        clock: LogicObject,
+        *,
+        reset: Reset | None = None,
+        name: str | None = None,
+        max_queue_size: int | None = 1024,
+        capture_queue: bool = True,
+    ) -> None:
+        super().__init__(
+            bus,
+            clock,
+            reset=reset,
+            name=name,
+            max_queue_size=max_queue_size,
+            capture_queue=capture_queue,
+        )
         self._pending_reads: deque[tuple[int, int]] = deque()
 
     async def _on_reset(self) -> None:
