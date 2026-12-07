@@ -52,6 +52,9 @@ class StubMonitor:
         self._callbacks.append(callback)
         return callback
 
+    def remove_callback(self, callback: Callable[[Any], Any]) -> None:
+        self._callbacks.remove(callback)
+
     def emit(self, tx: Any) -> None:
         for cb in list(self._callbacks):
             cb(tx)
@@ -220,3 +223,29 @@ def test_namedtuple_not_exploded_and_timeout_note_attached() -> None:
         asyncio.run(_sim_timeout())
     notes = getattr(exc_info.value, "__notes__", [])
     assert any("pending=1" in n for n in notes)
+
+
+def test_scoreboard_unregisters_callbacks_on_exit() -> None:
+    """Exiting `async with Scoreboard` detaches monitor and model callbacks so
+    long-lived monitors can be reused across multiple test phases.
+    """
+    import asyncio
+
+    ingress = StubMonitor("ingress")
+    egress = StubMonitor("egress")
+
+    async def _two_phases() -> None:
+        async with Scoreboard(name="phase1") as sb1:
+            ch1 = sb1.add_channel("out", egress)
+            sb1.connect_model(ingress, lambda x: x + 1, ch1)
+            ingress.emit(10)
+            egress.emit(11)
+
+        # Phase 1 exited cleanly; phase 2 uses the SAME monitors with a new Scoreboard.
+        async with Scoreboard(name="phase2") as sb2:
+            ch2 = sb2.add_channel("out", egress)
+            sb2.connect_model(ingress, lambda x: x * 2, ch2)
+            ingress.emit(5)
+            egress.emit(10)
+
+    asyncio.run(_two_phases())

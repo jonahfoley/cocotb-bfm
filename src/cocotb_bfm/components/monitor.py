@@ -136,8 +136,10 @@ class Monitor(Component, Generic[BusT, TxT]):
         while True:
             yield await self.recv()
 
-    def _emit(self, transaction: TxT) -> None:
+    def _emit(self, transaction: TxT, *, allow_during_reset: bool = False) -> None:
         """Publish a newly captured transaction to the queue and all callbacks."""
+        if not allow_during_reset and self.reset is not None and self.reset.is_active():
+            return
         self._rx_count += 1
         if self._capture_queue:
             if self._queue.maxsize > 0 and self._queue.full():

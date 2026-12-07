@@ -327,3 +327,173 @@ async def test_cocotbext_adapter_and_legacy_scoreboard_interop(
 
     # Evaluate `legacy_sb.result` at test end (calls `cocotb.pass_test()` on 2.x).
     _ = legacy_sb.result
+
+
+@cocotb.test()
+async def test_sync_reset_same_edge_race_when_ready_is_high(
+    dut: HierarchyObject,
+) -> None:
+    """Synchronous reset on an un-stalled (ready=1) handshake edge must retry under
+    PAUSE, raise ResetError under FLUSH, and emit zero phantom Monitor items.
+    """
+    tb, in_bus, out_bus = await _init_dut(dut)
+    rst = Reset(tb.rst_n, active_low=True, sync=True)
+    assert out_bus.ready is not None
+    out_bus.ready.value = 1
+
+    async with (
+        DummyStreamDriver(
+            in_bus,
+            tb.clk,
+            reset=rst,
+            reset_policy=ResetPolicy.PAUSE,
+            name="race_pause_drv",
+        ) as drv_pause,
+        DummyStreamMonitor(in_bus, tb.clk, reset=rst, name="race_in_mon") as in_mon,
+        DummyStreamMonitor(out_bus, tb.clk, reset=rst, name="race_out_mon") as out_mon,
+    ):
+        h_pause = drv_pause.enqueue(DummyStreamTx(data=0x77, last=1))
+        await Timer(1, unit="ns")
+        tb.rst_n.value = 0
+        await RisingEdge(tb.clk)
+        await Timer(1, unit="ns")
+
+        assert not h_pause.done
+        assert in_mon.count == 0
+        assert out_mon.count == 0
+
+        tb.rst_n.value = 1
+        await h_pause.wait()
+        got = await out_mon.recv()
+        assert got == DummyStreamTx(data=0x77 ^ 0x5A, last=1)
+        assert drv_pause.count == 1
+        assert in_mon.count == 1
+
+    async with DummyStreamDriver(
+        in_bus,
+        tb.clk,
+        reset=rst,
+        reset_policy=ResetPolicy.FLUSH,
+        name="race_flush_drv",
+    ) as drv_flush:
+        h_flush = drv_flush.enqueue(DummyStreamTx(data=0x88))
+        await Timer(1, unit="ns")
+        tb.rst_n.value = 0
+        await RisingEdge(tb.clk)
+        await Timer(1, unit="ns")
+        tb.rst_n.value = 1
+        await RisingEdge(tb.clk)
+        try:
+            await h_flush.wait()
+            raise AssertionError("Expected ResetError when sync reset hit ready=1")
+        except ResetError:
+            pass
+
+
+@cocotb.test()
+async def test_driver_requires_running_and_survives_caught_request_errors(
+    dut: HierarchyObject,
+) -> None:
+    """Unstarted/stopped send() raises ComponentLifecycleError immediately, and
+    caught transaction/request exceptions neither kill the driver nor fail the test.
+    """
+    from cocotb_bfm import RequestDriver
+
+    class FaultableDriver(RequestDriver[DummyStreamBus, DummyStreamTx, int]):
+        async def _handle_request(self, req: DummyStreamTx) -> int:
+            if req.data == 0xEE:
+                self.bus.data.value = req.data
+                raise RuntimeError("simulated slave decode error")
+            self.bus.valid.value = 1
+            self.bus.data.value = req.data
+            await RisingEdge(self.clock)
+            while self.bus.ready is not None and int(self.bus.ready.value) == 0:
+                await RisingEdge(self.clock)
+            self.bus.valid.value = 0
+            return req.data ^ 0x5A
+
+    tb, in_bus, out_bus = await _init_dut(dut)
+    drv = FaultableDriver(in_bus, tb.clk, name="fault_drv")
+
+    try:
+        await drv.request(DummyStreamTx(data=0x01))
+        raise AssertionError("Expected ComponentLifecycleError on unstarted driver")
+    except ComponentLifecycleError:
+        pass
+
+    try:
+        drv.enqueue_request(DummyStreamTx(data=0x01))
+        raise AssertionError("Expected ComponentLifecycleError on unstarted enqueue")
+    except ComponentLifecycleError:
+        pass
+
+    async with (
+        drv,
+        DummyStreamMonitor(out_bus, tb.clk, name="fault_out_mon") as out_mon,
+    ):
+        h_bad = drv.enqueue_request(DummyStreamTx(data=0xEE))
+        h_ok = drv.enqueue_request(DummyStreamTx(data=0x42))
+
+        try:
+            await h_bad.wait()
+            raise AssertionError("Expected RuntimeError from 0xEE request")
+        except RuntimeError as exc:
+            assert "slave decode error" in str(exc)
+
+        assert bool(drv.running)
+        resp = await h_ok.wait()
+        assert resp == (0x42 ^ 0x5A)
+        await drv.wait_idle()
+        assert not drv.busy
+        got = await out_mon.recv()
+        assert got == DummyStreamTx(data=0x42 ^ 0x5A)
+
+    try:
+        await drv.request(DummyStreamTx(data=0x03))
+        raise AssertionError("Expected ComponentLifecycleError on stopped driver")
+    except ComponentLifecycleError:
+        pass
+
+
+@cocotb.test()
+async def test_scoreboard_wait_drained_and_mid_test_reset_recovery(
+    dut: HierarchyObject,
+) -> None:
+    """Verify `await sb.wait_drained()` without manual ClockCycles padding, and verify
+    Scoreboard(reset=rst, clock=tb.clk) clears in-flight pipeline expectations on reset.
+    """
+    tb, in_bus, out_bus = await _init_dut(dut)
+    rst = Reset(tb.rst_n, active_low=True, sync=True)
+    assert out_bus.ready is not None
+
+    async with (
+        DummyStreamDriver(in_bus, tb.clk, reset=rst, name="sb_rst_drv") as drv,
+        DummyStreamMonitor(in_bus, tb.clk, reset=rst, name="sb_in_mon") as in_mon,
+        DummyStreamMonitor(out_bus, tb.clk, reset=rst, name="sb_out_mon") as out_mon,
+        Scoreboard(name="rst_aware_sb", reset=rst, clock=tb.clk) as sb,
+    ):
+        out_ch = sb.add_channel("out", out_mon)
+        sb.connect_model(
+            in_mon,
+            lambda tx: DummyStreamTx(data=tx.data ^ 0x5A, last=tx.last),
+            out_ch,
+        )
+
+        out_bus.ready.value = 0
+        await drv.send(DummyStreamTx(data=0x11))
+        await RisingEdge(tb.clk)
+        assert out_ch.pending_count == 1
+
+        tb.rst_n.value = 0
+        await ClockCycles(tb.clk, 2)
+        assert out_ch.pending_count == 0
+
+        out_bus.ready.value = 1
+        tb.rst_n.value = 1
+        await RisingEdge(tb.clk)
+
+        await drv.send_many(
+            [DummyStreamTx(data=0x22), DummyStreamTx(data=0x33, last=1)]
+        )
+        await sb.wait_drained(timeout=200, unit="ns")
+        assert out_ch.matched_count == 2

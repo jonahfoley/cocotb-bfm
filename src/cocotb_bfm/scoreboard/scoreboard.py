@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
+from asyncio import CancelledError
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from types import TracebackType
 from typing import Any, Generic, Self, TypeVar, cast
 
+import cocotb
+from cocotb.task import Task
+from cocotb.triggers import Event, Timer
+
+from cocotb_bfm.components._concurrency import race
 from cocotb_bfm.components.monitor import MonitorProtocol
+from cocotb_bfm.components.reset import Reset
 from cocotb_bfm.exceptions import ScoreboardError
 from cocotb_bfm.scoreboard.diff import format_value
 from cocotb_bfm.scoreboard.matchers import InOrderMatcher, Matcher
@@ -70,6 +78,8 @@ class Channel(Generic[TxT]):
         self._received_count: int = 0
         self._matched_count: int = 0
         self._mismatches: list[MismatchRecord] = []
+        self._drained_event: Event = Event()
+        self._drained_event.set()
 
     @property
     def received_count(self) -> int:
@@ -94,11 +104,15 @@ class Channel(Generic[TxT]):
     def expect(self, transaction: TxT) -> None:
         """Add one expected transaction to this channel."""
         self.matcher.expect(transaction)
+        if self.pending_count > 0:
+            self._drained_event.clear()
 
     def expect_many(self, transactions: Iterable[TxT]) -> None:
         """Add multiple expected transactions to this channel in order."""
         for tx in transactions:
             self.matcher.expect(tx)
+        if self.pending_count > 0:
+            self._drained_event.clear()
 
     def check(self, actual: TxT) -> bool:
         """Compare one observed transaction against the channel's matcher.
@@ -108,6 +122,8 @@ class Channel(Generic[TxT]):
         """
         self._received_count += 1
         result = self.matcher.match(actual)
+        if self.pending_count == 0:
+            self._drained_event.set()
         if result.matched:
             self._matched_count += 1
             return True
@@ -126,12 +142,48 @@ class Channel(Generic[TxT]):
             raise ScoreboardError(record.format())
         return False
 
+    def _clear_pending(self) -> None:
+        """Discard pending expectations while preserving recorded mismatches."""
+        self.matcher.clear()
+        self._drained_event.set()
+
+    async def _wait_until_drained(self) -> None:
+        while self.pending_count > 0:
+            await self._drained_event.wait()
+
+    async def wait_drained(
+        self,
+        *,
+        timeout: float | None = None,
+        unit: str = "ns",
+    ) -> None:
+        """Block until all expected transactions on this channel have arrived."""
+        if self.pending_count == 0:
+            return
+        if timeout is None:
+            await self._wait_until_drained()
+            return
+
+        async def _timeout() -> None:
+            await Timer(timeout, unit=cast(Any, unit))
+
+        winner, _ = await race(
+            self._wait_until_drained(),
+            _timeout(),
+        )
+        if winner == 1 and self.pending_count > 0:
+            raise ScoreboardError(
+                f"Channel '{self.name}' did not drain within {timeout:g} {unit}; "
+                f"{self.pending_count} expected transaction(s) still pending"
+            )
+
     def clear(self) -> None:
         """Reset pending expectations and recorded mismatches."""
         self.matcher.clear()
         self._mismatches.clear()
         self._received_count = 0
         self._matched_count = 0
+        self._drained_event.set()
 
 
 class Scoreboard:
@@ -152,6 +204,9 @@ class Scoreboard:
         name: str = "Scoreboard",
         fail_immediately: bool = True,
         allow_pending_on_exit: bool = False,
+        reset: Reset | None = None,
+        clock: Any | None = None,
+        clear_pending_on_reset: bool = True,
     ) -> None:
         """Initialize a scoreboard.
 
@@ -161,12 +216,22 @@ class Scoreboard:
                 ``True``; otherwise collect mismatches until :meth:`assert_clean`.
             allow_pending_on_exit: When ``True``, ``async with`` exit ignores remaining
                 unmatched expected items.
+            reset: Optional :class:`~cocotb_bfm.Reset` descriptor; when combined with
+                ``clear_pending_on_reset=True``, clears pending expectations on reset.
+            clock: Optional clock handle used by synchronous ``reset`` watching.
+            clear_pending_on_reset: Whether asserting ``reset`` clears pending expected
+                transactions across all channels.
         """
         self.name: str = name
         self.fail_immediately: bool = fail_immediately
         self.allow_pending_on_exit: bool = allow_pending_on_exit
+        self.reset: Reset | None = reset
+        self.clock: Any | None = clock
+        self.clear_pending_on_reset: bool = clear_pending_on_reset
         self.log: logging.Logger = logging.getLogger(f"cocotb_bfm.{name}")
         self._channels: dict[str, Channel[Any]] = {}
+        self._subscriptions: list[tuple[Any, Callable[[Any], Any]]] = []
+        self._reset_task: Task[None] | None = None
 
     @property
     def channels(self) -> dict[str, Channel[Any]]:
@@ -198,6 +263,7 @@ class Scoreboard:
         self._channels[name] = channel
         if monitor is not None:
             monitor.add_callback(channel.check)
+            self._subscriptions.append((monitor, channel.check))
         return channel
 
     def get_channel(self, name: str) -> Channel[Any]:
@@ -246,6 +312,7 @@ class Scoreboard:
                     channel.expect(cast(OutT, single))
 
         source_monitor.add_callback(_on_input)
+        self._subscriptions.append((source_monitor, _on_input))
         return _on_input
 
     def summary(self) -> str:
@@ -280,7 +347,58 @@ class Scoreboard:
                 + f"\n{self.summary()}"
             )
 
+    def close(self) -> None:
+        """Detach all monitor and model callbacks registered on this scoreboard."""
+        for monitor, callback in self._subscriptions:
+            remove_fn = getattr(monitor, "remove_callback", None)
+            if callable(remove_fn):
+                with contextlib.suppress(ValueError):
+                    remove_fn(callback)
+        self._subscriptions.clear()
+
+    async def _wait_all_drained(self) -> None:
+        while any(ch.pending_count > 0 for ch in self._channels.values()):
+            for ch in self._channels.values():
+                if ch.pending_count > 0:
+                    await ch._wait_until_drained()
+
+    async def wait_drained(
+        self,
+        *,
+        timeout: float | None = None,
+        unit: str = "ns",
+    ) -> None:
+        """Block until every registered channel has zero pending expectations."""
+        if not any(ch.pending_count > 0 for ch in self._channels.values()):
+            return
+        if timeout is None:
+            await self._wait_all_drained()
+            return
+
+        async def _timeout() -> None:
+            await Timer(timeout, unit=cast(Any, unit))
+
+        winner, _ = await race(
+            self._wait_all_drained(),
+            _timeout(),
+        )
+        if winner == 1 and any(ch.pending_count > 0 for ch in self._channels.values()):
+            raise ScoreboardError(
+                f"Scoreboard '{self.name}' did not drain within {timeout:g} {unit}:\n"
+                f"{self.summary()}"
+            )
+
+    async def _reset_watcher(self) -> None:
+        assert self.reset is not None
+        while True:
+            await self.reset.wait_active(self.clock)
+            for ch in self._channels.values():
+                ch._clear_pending()
+            await self.reset.wait_inactive(self.clock)
+
     async def __aenter__(self) -> Self:
+        if self.reset is not None and self.clear_pending_on_reset:
+            self._reset_task = cocotb.start_soon(self._reset_watcher())
         return self
 
     async def __aexit__(
@@ -289,6 +407,15 @@ class Scoreboard:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
+        reset_task = self._reset_task
+        self._reset_task = None
+        if reset_task is not None and not reset_task.done():
+            reset_task.cancel()
+            if exc_type is not GeneratorExit:
+                with contextlib.suppress(CancelledError):
+                    await reset_task
+        self.close()
+
         if exc_type is None:
             self.assert_clean(allow_pending=self.allow_pending_on_exit)
             return

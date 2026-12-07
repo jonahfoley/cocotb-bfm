@@ -79,6 +79,7 @@ async with (
     ch = sb.add_channel("tx", mon)
     ch.expect(StreamTx(data=0xAB))
     await drv.send(StreamTx(data=0xAB))
+    await sb.wait_drained(timeout=100, unit="ns")
 ```
 
 ## Examples

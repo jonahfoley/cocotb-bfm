@@ -126,13 +126,22 @@ class _DriverEngine(Component, Generic[BusT, ReqT, RespT]):
             return
         await self._idle_event.wait()
 
+    def _require_running(self) -> None:
+        if not self.running:
+            raise ComponentLifecycleError(
+                f"Driver '{self._name}' is not running; call start() or use "
+                "'async with' before submitting transactions"
+            )
+
     def _enqueue_nowait(self, item: ReqT) -> TxHandle[ReqT, RespT]:
+        self._require_running()
         handle: TxHandle[ReqT, RespT] = TxHandle(item)
         self._idle_event.clear()
         self._queue.put_nowait(handle)
         return handle
 
     async def _enqueue_and_wait(self, item: ReqT) -> RespT:
+        self._require_running()
         handle: TxHandle[ReqT, RespT] = TxHandle(item)
         self._idle_event.clear()
         await self._queue.put(handle)
@@ -233,8 +242,9 @@ class _DriverEngine(Component, Generic[BusT, ReqT, RespT]):
             except CancelledError:
                 raise
             except Exception as exc:
+                await self._drive_idle()
                 handle._set_error(exc)
-                raise
+                return False
             else:
                 self._tx_count += 1
                 handle._set_result(res)
@@ -251,10 +261,11 @@ class _DriverEngine(Component, Generic[BusT, ReqT, RespT]):
         except CancelledError:
             raise
         except Exception as exc:
+            await self._drive_idle()
             handle._set_error(exc)
-            raise
+            return False
 
-        if winner == 1:
+        if winner == 1 or self.reset.is_active():
             return True
 
         self._tx_count += 1
@@ -302,8 +313,12 @@ class Driver(_DriverEngine[BusT, TxT, None], Generic[BusT, TxT]):
 
     async def send_many(self, transactions: Iterable[TxT]) -> None:
         """Enqueue all ``transactions`` in order and await batch completion."""
+        self._require_running()
         handles: list[TxHandle[TxT, None]] = []
         for tx in transactions:
+            self._require_running()
+            if any(h.error is not None for h in handles):
+                break
             handle: TxHandle[TxT, None] = TxHandle(tx)
             self._idle_event.clear()
             await self._queue.put(handle)
@@ -337,8 +352,12 @@ class RequestDriver(_DriverEngine[BusT, ReqT, RespT], Generic[BusT, ReqT, RespT]
 
     async def request_many(self, requests: Iterable[ReqT]) -> list[RespT]:
         """Enqueue all ``requests`` in order and return their typed responses."""
+        self._require_running()
         handles: list[TxHandle[ReqT, RespT]] = []
         for req in requests:
+            self._require_running()
+            if any(h.error is not None for h in handles):
+                break
             handle: TxHandle[ReqT, RespT] = TxHandle(req)
             self._idle_event.clear()
             await self._queue.put(handle)
