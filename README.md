@@ -2,6 +2,8 @@
 
 Modern, statically typed **Bus**, **Driver**, **Monitor**, **Reset**, and **Scoreboard** primitives for **cocotb 2.0+** with first-class **SystemVerilog `interface`** support.
 
+**Documentation:** [https://jonahfoley.github.io/cocotb-bfm/](https://jonahfoley.github.io/cocotb-bfm/)
+
 Built as a clean-slate redesign addressing the architectural pain points of legacy `cocotb-bus`:
 
 - **First-class static typing & LSP support** — Declarative `Bus` classes backed by PEP 681 (`@dataclass_transform`), giving full `mypy --strict`, `pyright`, and IDE autocomplete with zero plugins.
