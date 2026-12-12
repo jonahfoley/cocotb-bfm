@@ -15,7 +15,8 @@ pip install "cocotb-bfm[codegen]"
 
 ```python
 from dataclasses import dataclass
-from cocotb.handle import LogicArrayObject, LogicObject
+import cocotb
+from cocotb.handle import HierarchyObject, LogicArrayObject, LogicObject
 from cocotb.triggers import RisingEdge
 from cocotb_bfm import Bus, Direction, Driver, Monitor, Reset, Scoreboard, signal
 
@@ -50,6 +51,23 @@ class StreamMonitor(Monitor[StreamBus, StreamTx]):
                 self.bus.ready is None or int(self.bus.ready.value)
             ):
                 self._emit(StreamTx(data=self.bus.data.value.to_unsigned()))
+
+
+@cocotb.test()
+async def test_loopback(dut: HierarchyObject) -> None:
+    rx_bus = StreamBus.from_interface(dut.rx_if)
+    tx_bus = StreamBus.from_prefix(dut, "tx")
+    rst = Reset(dut.rst_n, active_low=True, sync=True)
+
+    async with (
+        StreamDriver(rx_bus, dut.clk, reset=rst) as drv,
+        StreamMonitor(tx_bus, dut.clk, reset=rst) as mon,
+        Scoreboard(name="loopback") as sb,
+    ):
+        tx_ch = sb.add_channel("tx", mon)
+        tx_ch.expect(StreamTx(data=0xAB))
+        await drv.send(StreamTx(data=0xAB))
+        await sb.wait_drained(timeout=100, unit="ns")
 ```
 
 ```{toctree}
