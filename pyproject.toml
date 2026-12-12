@@ -42,6 +42,11 @@ dependencies = [
 codegen = [
     "pyslang>=10.0.0",
 ]
+docs = [
+    "furo>=2024.8.6",
+    "myst-parser>=4.0.0",
+    "sphinx>=8.0.0",
+]
 dev = [
     "cocotb-bus>=0.3.0",
     "mypy>=1.11.0",

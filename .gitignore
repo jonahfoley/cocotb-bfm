@@ -17,3 +17,6 @@ results.xml
 *.fst
 *.ghw
 *.log
+
+# Documentation build artifacts
+docs/_build/

@@ -1,0 +1,115 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-docs:
+    name: Build Sphinx Documentation
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies (with codegen & docs extras)
+        run: uv sync --extra codegen --extra docs --python 3.12
+
+      - name: Determine target docs version
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            echo "is_tag=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=latest" >> "$GITHUB_OUTPUT"
+            echo "is_tag=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Sphinx HTML (warnings as errors)
+        env:
+          COCOTB_BFM_DOCS_VERSION: ${{ steps.meta.outputs.version }}
+        run: uv run sphinx-build -W --keep-going -b html docs docs/_build/html
+
+      - name: Upload built HTML artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sphinx-html-${{ steps.meta.outputs.version }}
+          path: docs/_build/html
+          include-hidden-files: true
+
+  deploy-gh-pages:
+    name: Deploy to gh-pages (${{ github.ref_name }})
+    if: github.event_name != 'pull_request'
+    needs: build-docs
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Checkout source scripts
+        uses: actions/checkout@v4
+
+      - name: Determine target docs version
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            echo "is_tag=--is-tag" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=latest" >> "$GITHUB_OUTPUT"
+            echo "is_tag=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download built HTML artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sphinx-html-${{ steps.meta.outputs.version }}
+          path: /tmp/built-html
+
+      - name: Check out or initialize orphan gh-pages branch
+        run: |
+          git fetch origin gh-pages:gh-pages || true
+          if git show-ref --verify --quiet refs/heads/gh-pages; then
+            git worktree add /tmp/gh-pages gh-pages
+          else
+            git worktree add --detach /tmp/gh-pages
+            git -C /tmp/gh-pages checkout --orphan gh-pages
+            git -C /tmp/gh-pages rm -rf .
+          fi
+
+      - name: Stage version incrementally into gh-pages
+        run: |
+          python3 docs/_scripts/stage_multiversion.py \
+            --site-root /tmp/gh-pages \
+            --built-html /tmp/built-html \
+            --version "${{ steps.meta.outputs.version }}" \
+            ${{ steps.meta.outputs.is_tag }}
+
+      - name: Commit and push gh-pages
+        run: |
+          cd /tmp/gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No documentation changes to publish."
+          else
+            git commit -m "docs: publish ${{ steps.meta.outputs.version }} (${GITHUB_SHA::7})"
+            git push origin gh-pages
+          fi
