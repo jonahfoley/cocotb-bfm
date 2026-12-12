@@ -1,4 +1,25 @@
-"""Low-overhead adapters for ``cocotbext-*`` and legacy ``cocotb-bus`` interop."""
+"""Low-overhead adapters for ``cocotbext-*`` and legacy ``cocotb-bus`` interop.
+
+Provides thin shims for incremental migration between legacy ``cocotb-bus`` /
+``cocotbext-*`` testbenches and ``cocotb-bfm``:
+
+- :class:`AsyncSourceAdapter`: Adapts ``recv()`` / ``read()`` sinks (e.g.
+  ``cocotbext-axi``, ``cocotbext-uart``, ``cocotbext-spi``) to
+  :class:`~cocotb_bfm.MonitorProtocol`.
+- :class:`QueueAdapter`: Adapts a :class:`cocotb.queue.Queue` to
+  :class:`~cocotb_bfm.MonitorProtocol`.
+- :func:`as_legacy_bus` / :class:`LegacyBusShim`: Wraps a typed
+  :class:`~cocotb_bfm.Bus` as a ``cocotb_bus.bus.Bus`` (supporting ``_signals``,
+  ``drive()``, ``capture()``, and ``sample()``).
+- :func:`as_legacy_monitor` / :class:`LegacyMonitorShim`: Wraps any
+  :class:`~cocotb_bfm.MonitorProtocol` for
+  ``cocotb_bus.scoreboard.Scoreboard.add_interface()``.
+
+Note:
+    Going the other direction—feeding an existing ``cocotb_bus.monitors.BusMonitor``
+    into :class:`~cocotb_bfm.Scoreboard`—requires no adapter at all because
+    ``BusMonitor`` already implements ``name`` and ``add_callback()``.
+"""
 
 from __future__ import annotations
 
@@ -41,6 +62,25 @@ class AsyncSourceAdapter(Component, Generic[TxT]):
     (``UartSink.read``), ``cocotbext-spi`` (``SpiMaster.read``), or any custom async
     pull function to feed directly into :class:`~cocotb_bfm.scoreboard.Scoreboard`
     or legacy ``cocotb_bus.scoreboard.Scoreboard`` (via :func:`as_legacy_monitor`).
+
+    Like all ``cocotb-bfm`` components, :class:`AsyncSourceAdapter` does not start
+    polling in ``__init__``; start it with ``async with`` or ``start()`` / ``stop()``.
+
+    Example:
+        Pipe a ``cocotbext-axi`` ``AxiStreamSink`` directly into ``Scoreboard``::
+
+            axis_sink = AxiStreamSink(AxiStreamBus.from_prefix(dut, "m_axis"), dut.clk)
+            adapter = AsyncSourceAdapter(
+                axis_sink.recv,
+                name="m_axis_mon",
+                transform=lambda frame: bytes(frame.tdata),
+            )
+
+            async with adapter, Scoreboard(name="axis_sb") as sb:
+                egress = sb.add_channel("egress", adapter)
+                egress.expect(bytes.fromhex("deadbeef"))
+                await drive_packet(dut)
+                await sb.wait_drained(timeout=200, unit="ns")
     """
 
     def __init__(
@@ -74,7 +114,31 @@ class AsyncSourceAdapter(Component, Generic[TxT]):
         name: str | None = None,
         transform: Callable[[Any], Any] | None = None,
     ) -> AsyncSourceAdapter[Any]:
-        """Auto-detect ``recv`` or ``read`` on a ``cocotbext-*`` sink object."""
+        """Auto-detect ``recv`` or ``read`` on a ``cocotbext-*`` sink object.
+
+        Args:
+            sink: Object exposing an async ``recv()``, ``read()``, or ``method``
+                coroutine.
+            method: Explicit method name on ``sink`` when not named ``recv``/``read``.
+            name: Optional component name (defaults to ``type(sink).__name__``).
+            transform: Optional function converting each raw item before emission.
+
+        Returns:
+            A configured (not yet started) :class:`AsyncSourceAdapter`.
+
+        Example:
+            Adapt a ``UartSink`` (``read()``) or custom sink (``pop_frame()``)::
+
+                uart_mon = AsyncSourceAdapter.from_sink(
+                    uart_sink,
+                    transform=int,
+                )
+                custom_mon = AsyncSourceAdapter.from_sink(
+                    pkt_rx,
+                    method="pop_frame",
+                    name="pkt_egress",
+                )
+        """
         if method is not None:
             pull_fn = getattr(sink, method)
         elif callable(getattr(sink, "recv", None)):
@@ -140,7 +204,27 @@ class AsyncSourceAdapter(Component, Generic[TxT]):
 
 
 class QueueAdapter(AsyncSourceAdapter[TxT]):
-    """Adapt a cocotb 2.0 :class:`~cocotb.queue.Queue` to :class:`MonitorProtocol`."""
+    """Adapt a cocotb 2.0 :class:`~cocotb.queue.Queue` to :class:`MonitorProtocol`.
+
+    Useful when ad-hoc coroutine tasks push observed items onto a
+    :class:`~cocotb.queue.Queue` and you want to verify them with
+    :class:`~cocotb_bfm.Scoreboard` matchers and ``wait_drained()``.
+
+    Example:
+        Feed a ``cocotb.queue.Queue`` into a ``Scoreboard`` channel::
+
+            rx_queue: Queue[int] = Queue()
+
+            async with (
+                QueueAdapter(rx_queue, name="rx_q") as q_mon,
+                Scoreboard(name="q_sb") as sb,
+            ):
+                ch = sb.add_channel("rx", q_mon)
+                ch.expect_many([0x10, 0x20])
+                await rx_queue.put(0x10)
+                await rx_queue.put(0x20)
+                await sb.wait_drained(timeout=50, unit="ns")
+    """
 
     def __init__(
         self,
@@ -182,6 +266,17 @@ class LegacyBusShim(_RealCocotbBus):
       preventing ``None.value`` crashes in ``cocotbext-*`` extensions).
     - Implements self-contained ``drive()``, ``capture()``, and ``sample()`` so
       behavior is identical whether or not ``cocotb-bus`` is installed.
+
+    Example:
+        Bind a typed ``Bus`` to a SystemVerilog ``interface`` and use legacy
+        ``capture()`` / ``drive()`` or attach it to a ``cocotb_bus`` driver::
+
+            in_bus = ByteStreamBus.from_interface(dut.in_if)
+            shim = as_legacy_bus(in_bus, name="in_if", entity=dut)
+
+            assert not hasattr(shim, "keep")  # unbound optional signal -> False
+            snap = shim.capture()             # immutable attribute/dict snapshot
+            legacy_drv.bus = shim             # works with cocotb_bus BusDriver
     """
 
     def __init__(
@@ -302,6 +397,21 @@ class LegacyMonitorShim(_RealCocotbMonitor):
     satisfies that ``isinstance`` check **without** invoking ``Monitor.__init__`` (which
     would spawn a broken ``_monitor_recv`` coroutine) and forwards ``add_callback``
     directly to the wrapped ``cocotb_bfm`` monitor or adapter.
+
+    Example:
+        Feed a ``cocotb_bfm.Monitor`` into a legacy ``cocotb_bus`` scoreboard::
+
+            from cocotb_bus.scoreboard import Scoreboard as LegacyScoreboard
+
+            out_mon = ByteStreamMonitor(out_bus, dut.clk)
+            expected: list[ByteTx] = [ByteTx(data=0x42)]
+            legacy_sb = LegacyScoreboard(dut)
+            legacy_sb.add_interface(as_legacy_monitor(out_mon), expected)
+
+            async with out_mon:
+                await drv.send(ByteTx(data=0x42))
+                await ClockCycles(dut.clk, 4)
+            assert legacy_sb.result
     """
 
     def __init__(self, monitor: MonitorProtocol[Any]) -> None:
@@ -327,7 +437,34 @@ def as_legacy_bus(
     flatten_sub_buses: bool = True,
     sub_bus_separator: str = "_",
 ) -> LegacyBusShim:
-    """Wrap a typed :class:`Bus` in a :class:`LegacyBusShim` for legacy code."""
+    """Wrap a typed :class:`Bus` in a :class:`LegacyBusShim` for legacy code.
+
+    Args:
+        bus: Bound :class:`~cocotb_bfm.Bus` instance to expose as a legacy bus.
+        name: Logical bus name used in error messages (defaults to bus class name).
+        entity: Optional parent HDL entity stored as ``_entity`` for legacy consumers.
+        flatten_sub_buses: Include child ``sub_bus()`` handles in ``_signals`` as
+            ``"<sub_name><sep><sig>"`` while also exposing nested shims as attributes.
+        sub_bus_separator: Default separator when flattening child ``sub_bus()`` names.
+
+    Returns:
+        A :class:`LegacyBusShim` compatible with ``cocotb_bus.bus.Bus``.
+
+    Example:
+        Drive a SystemVerilog ``interface`` with a legacy ``BusDriver`` or flatten a
+        hierarchical AXI-style composite ``Bus``::
+
+            # 1. Swap onto an existing cocotb_bus BusDriver subclass
+            legacy_drv = LegacyByteDriver(dut, "legacy_in", dut.clk)
+            legacy_drv.bus = as_legacy_bus(
+                ByteStreamBus.from_interface(dut.in_if),
+                name="in_if",
+                entity=dut,
+            )
+
+            # 2. Flatten hierarchical sub-buses without separator (e.g. "awvalid")
+            axi_shim = as_legacy_bus(axi_bus, sub_bus_separator="")
+    """
     return LegacyBusShim(
         bus,
         name=name,
@@ -338,5 +475,21 @@ def as_legacy_bus(
 
 
 def as_legacy_monitor(monitor: MonitorProtocol[Any]) -> LegacyMonitorShim:
-    """Wrap ``monitor`` for ``cocotb_bus.scoreboard.Scoreboard.add_interface()``."""
+    """Wrap ``monitor`` for ``cocotb_bus.scoreboard.Scoreboard.add_interface()``.
+
+    Args:
+        monitor: Any :class:`~cocotb_bfm.Monitor`, :class:`AsyncSourceAdapter`, or
+            :class:`QueueAdapter` implementing :class:`~cocotb_bfm.MonitorProtocol`.
+
+    Returns:
+        A :class:`LegacyMonitorShim` that passes ``isinstance(..., Monitor)`` checks in
+        ``cocotb_bus.scoreboard.Scoreboard``.
+
+    Example:
+        Attach a modern ``Monitor`` or ``AsyncSourceAdapter`` to legacy ``Scoreboard``::
+
+            expected: list[int] = [0xA5, 0x5A]
+            legacy_sb = LegacyScoreboard(dut)
+            legacy_sb.add_interface(as_legacy_monitor(egress_mon), expected)
+    """
     return LegacyMonitorShim(monitor)
