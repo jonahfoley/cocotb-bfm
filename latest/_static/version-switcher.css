@@ -1,0 +1,28 @@
+.bfm-version-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem 0.6rem;
+  font-size: var(--sidebar-caption-font-size, 0.85rem);
+}
+
+.bfm-version-label {
+  color: var(--color-sidebar-caption-text, inherit);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+}
+
+.bfm-version-select {
+  flex: 1;
+  max-width: 11rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--color-background-border, rgba(128, 128, 128, 0.35));
+  background-color: var(--color-background-secondary, transparent);
+  color: var(--color-sidebar-link-text, inherit);
+  font-size: 0.82rem;
+  cursor: pointer;
+}

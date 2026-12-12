@@ -1,0 +1,1576 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Components, Drivers, Monitors &amp; Reset" href="components.html"><link rel="prev" title="cocotb-bfm Documentation" href="../index.html">
+
+    <!-- Generated with Sphinx 9.1.1 and Furo 2025.12.19 -->
+        <title>Bus, PackedStruct &amp; Signal Resolvers - cocotb-bfm (latest)</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/version-switcher.css?v=f20067b4" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">cocotb-bfm (latest)</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">cocotb-bfm (latest)</span>
+  
+</a><div class="bfm-version-selector" data-current-version="latest" data-pagename="api/bus.html">
+  <label class="bfm-version-label" for="bfm-version-select">Version</label>
+  <select id="bfm-version-select" class="bfm-version-select" aria-label="Documentation version">
+    <option value="latest" selected>latest</option>
+  </select>
+</div><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Core API Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Bus, PackedStruct &amp; Signal Resolvers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="components.html">Components, Drivers, Monitors &amp; Reset</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scoreboard.html">Scoreboard, Matchers &amp; Diffs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compat.html">Legacy <code class="docutils literal notranslate"><span class="pre">cocotb-bus</span></code> &amp; <code class="docutils literal notranslate"><span class="pre">cocotbext</span></code> Adapters</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptions.html">Exceptions</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Optional Utilities</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../utilities/sv_codegen.html">SystemVerilog <code class="docutils literal notranslate"><span class="pre">PackedStruct</span></code> Code Generator (<code class="docutils literal notranslate"><span class="pre">sv_codegen</span></code>)</a></li>
+</ul>
+
+</div></div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/jonahfoley/cocotb-bfm/blob/main/docs/api/bus.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/jonahfoley/cocotb-bfm/edit/main/docs/api/bus.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="bus-packedstruct-signal-resolvers">
+<h1>Bus, PackedStruct &amp; Signal Resolvers<a class="headerlink" href="#bus-packedstruct-signal-resolvers" title="Link to this heading">¶</a></h1>
+<section id="module-cocotb_bfm.bus.base">
+<span id="typed-bus-definitions"></span><h2>Typed <code class="docutils literal notranslate"><span class="pre">Bus</span></code> Definitions<a class="headerlink" href="#module-cocotb_bfm.bus.base" title="Link to this heading">¶</a></h2>
+<p>Statically typed, immutable <code class="docutils literal notranslate"><span class="pre">Bus</span></code> base class for cocotb 2.0+.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.base.</span></span><span class="sig-name descname"><span class="pre">Bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Base class for statically typed, immutable cocotb 2.0 bus definitions.</p>
+<p>Declare signals as standard typed class attributes (optionally annotated with
+<code class="xref py py-func docutils literal notranslate"><span class="pre">signal()</span></code> or <code class="xref py py-func docutils literal notranslate"><span class="pre">sub_bus()</span></code> metadata). Attributes hold raw cocotb 2.0
+simulation handles directly, preserving full static type-checking and IDE
+autocompletion with zero plugins:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ValidReadyBus</span><span class="p">(</span><span class="n">Bus</span><span class="p">):</span>
+    <span class="n">valid</span><span class="p">:</span> <span class="n">LogicObject</span> <span class="o">=</span> <span class="n">signal</span><span class="p">(</span><span class="n">direction</span><span class="o">=</span><span class="n">Direction</span><span class="o">.</span><span class="n">INITIATOR</span><span class="p">,</span> <span class="n">idle_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">LogicArrayObject</span> <span class="o">=</span> <span class="n">signal</span><span class="p">(</span><span class="n">direction</span><span class="o">=</span><span class="n">Direction</span><span class="o">.</span><span class="n">INITIATOR</span><span class="p">)</span>
+    <span class="n">ready</span><span class="p">:</span> <span class="n">LogicObject</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">signal</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="n">Direction</span><span class="o">.</span><span class="n">TARGET</span><span class="p">)</span>
+
+<span class="n">bus</span> <span class="o">=</span> <span class="n">ValidReadyBus</span><span class="o">.</span><span class="n">from_interface</span><span class="p">(</span><span class="n">dut</span><span class="o">.</span><span class="n">rx_if</span><span class="p">)</span>
+<span class="n">bus</span> <span class="o">=</span> <span class="n">ValidReadyBus</span><span class="o">.</span><span class="n">from_prefix</span><span class="p">(</span><span class="n">dut</span><span class="p">,</span> <span class="s2">"rx"</span><span class="p">)</span>
+<span class="n">bus</span> <span class="o">=</span> <span class="n">ValidReadyBus</span><span class="p">(</span><span class="n">valid</span><span class="o">=</span><span class="n">dut</span><span class="o">.</span><span class="n">rx_valid</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">dut</span><span class="o">.</span><span class="n">rx_data</span><span class="p">,</span> <span class="n">ready</span><span class="o">=</span><span class="n">dut</span><span class="o">.</span><span class="n">rx_ready</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>kwargs</strong> (<em>Any</em>)</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Bind signal and sub-bus handles by keyword and validate types and widths.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>kwargs</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.signal_specs">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">signal_specs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.signal_specs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.signal_specs" title="Link to this definition">¶</a></dt>
+<dd><p>Return a read-only view of declared signal specifications.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Mapping</em>[str, <a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec" title="cocotb_bfm.bus.spec.SignalSpec"><em>SignalSpec</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.sub_bus_specs">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sub_bus_specs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.sub_bus_specs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.sub_bus_specs" title="Link to this definition">¶</a></dt>
+<dd><p>Return a read-only view of declared nested sub-bus specifications.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Mapping</em>[str, <a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec" title="cocotb_bfm.bus.spec.SubBusSpec"><em>SubBusSpec</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.from_resolver">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_resolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolver</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.from_resolver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.from_resolver" title="Link to this definition">¶</a></dt>
+<dd><p>Bind a <code class="docutils literal notranslate"><span class="pre">Bus</span></code> instance from <code class="docutils literal notranslate"><span class="pre">scope</span></code> using any <code class="xref py py-class docutils literal notranslate"><span class="pre">SignalResolver</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>resolver</strong> (<a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><em>SignalResolver</em></a>)</p></li>
+<li><p><strong>strict_types</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Self</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.from_interface">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_interface</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interface</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.from_interface"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.from_interface" title="Link to this definition">¶</a></dt>
+<dd><p>Bind directly to a SystemVerilog <code class="docutils literal notranslate"><span class="pre">interface</span></code> or hierarchical scope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>interface</strong> (<em>HierarchyObject</em><em> | </em><em>Any</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>strict_types</strong> (<em>bool</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Self</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.from_interface_array">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_interface_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interface_array</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.from_interface_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.from_interface_array" title="Link to this definition">¶</a></dt>
+<dd><p>Bind every element of an SV interface array in declaration order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>interface_array</strong> (<em>HierarchyArrayObject</em><em>[</em><em>Any</em><em>] </em><em>| </em><em>Any</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>strict_types</strong> (<em>bool</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[<em>Self</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.from_interface_map">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_interface_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interface_array</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.from_interface_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.from_interface_map" title="Link to this definition">¶</a></dt>
+<dd><p>Bind an SV interface array into <code class="docutils literal notranslate"><span class="pre">{hdl_index:</span> <span class="pre">Bus}</span></code> preserving HDL bounds.</p>
+<p>Supports non-zero and negative SystemVerilog generate/interface ranges such as
+<code class="docutils literal notranslate"><span class="pre">lanes_if[2:5]</span></code> or <code class="docutils literal notranslate"><span class="pre">lanes_if[-2:1]</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>interface_array</strong> (<em>HierarchyArrayObject</em><em>[</em><em>Any</em><em>] </em><em>| </em><em>Any</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>strict_types</strong> (<em>bool</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[int, <em>Self</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.from_prefix">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_prefix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'_'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">suffix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.from_prefix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.from_prefix" title="Link to this definition">¶</a></dt>
+<dd><p>Bind flat <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;&lt;separator&gt;&lt;signal&gt;&lt;suffix&gt;</span></code> signals on <code class="docutils literal notranslate"><span class="pre">entity</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entity</strong> (<em>HierarchyObject</em><em> | </em><em>Any</em>)</p></li>
+<li><p><strong>prefix</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>separator</strong> (<em>str</em>)</p></li>
+<li><p><strong>suffix</strong> (<em>str</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>strict_types</strong> (<em>bool</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Self</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.from_entity">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_entity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.from_entity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.from_entity" title="Link to this definition">¶</a></dt>
+<dd><p>Bind directly to unprefixed signals on <code class="docutils literal notranslate"><span class="pre">entity</span></code> (<code class="docutils literal notranslate"><span class="pre">from_interface</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entity</strong> (<em>HierarchyObject</em><em> | </em><em>Any</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>strict_types</strong> (<em>bool</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Self</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.from_mapping">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_mapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mapping</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.from_mapping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.from_mapping" title="Link to this definition">¶</a></dt>
+<dd><p>Bind signals via an explicit <code class="docutils literal notranslate"><span class="pre">{attr_name:</span> <span class="pre">hdl_path_or_handle}</span></code> map.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entity</strong> (<em>HierarchyObject</em><em> | </em><em>Any</em>)</p></li>
+<li><p><strong>mapping</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>strict_types</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Self</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.from_regex">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_regex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pattern</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict_types</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.from_regex"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.from_regex" title="Link to this definition">¶</a></dt>
+<dd><p>Bind signals by matching handle names in <code class="docutils literal notranslate"><span class="pre">entity</span></code> against <code class="docutils literal notranslate"><span class="pre">pattern</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entity</strong> (<em>HierarchyObject</em><em> | </em><em>Any</em>)</p></li>
+<li><p><strong>pattern</strong> (<em>str</em><em> | </em><em>Pattern</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>strict_types</strong> (<em>bool</em>)</p></li>
+<li><p><strong>overrides</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Self</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.signals">
+<span class="sig-name descname"><span class="pre">signals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">recursive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.signals"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.signals" title="Link to this definition">¶</a></dt>
+<dd><p>Return a dict mapping signal names to their bound non-<code class="docutils literal notranslate"><span class="pre">None</span></code> handles.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>recursive</strong> (<em>bool</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.present_signals">
+<span class="sig-name descname"><span class="pre">present_signals</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.present_signals"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.present_signals" title="Link to this definition">¶</a></dt>
+<dd><p>Return names of all direct signals that are bound (non-<code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[str, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.missing_optional_signals">
+<span class="sig-name descname"><span class="pre">missing_optional_signals</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.missing_optional_signals"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.missing_optional_signals" title="Link to this definition">¶</a></dt>
+<dd><p>Return names of optional direct signals that were not present in RTL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[str, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_sub_buses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.sample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.sample" title="Link to this definition">¶</a></dt>
+<dd><p>Snapshot <code class="docutils literal notranslate"><span class="pre">.value</span></code> for all bound signals (and nested sub-buses).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>include_sub_buses</strong> (<em>bool</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.drive">
+<span class="sig-name descname"><span class="pre">drive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">role</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.drive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.drive" title="Link to this definition">¶</a></dt>
+<dd><p>Drive multiple bus signals from a mapping or attribute-bearing object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>] </em><em>| </em><em>object</em>)</p></li>
+<li><p><strong>role</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.Role" title="cocotb_bfm.bus.spec.Role"><em>Role</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>strict</strong> (<em>bool</em>)</p></li>
+<li><p><strong>action</strong> (<em>type</em><em>[</em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.base.Bus.drive_idle">
+<span class="sig-name descname"><span class="pre">drive_idle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">role</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/base.html#Bus.drive_idle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.base.Bus.drive_idle" title="Link to this definition">¶</a></dt>
+<dd><p>Drive all bound signals declaring an <code class="docutils literal notranslate"><span class="pre">idle_value</span></code> to idle.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>role</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.Role" title="cocotb_bfm.bus.spec.Role"><em>Role</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>action</strong> (<em>type</em><em>[</em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-cocotb_bfm.bus.spec">
+<span id="signal-sub-bus-descriptors"></span><h2>Signal &amp; Sub-Bus Descriptors<a class="headerlink" href="#module-cocotb_bfm.bus.spec" title="Link to this heading">¶</a></h2>
+<p>Declarative signal and sub-bus specifications for typed <code class="docutils literal notranslate"><span class="pre">Bus</span></code> definitions.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.VectorObject">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">VectorObject</span></span><a class="headerlink" href="#cocotb_bfm.bus.spec.VectorObject" title="Link to this definition">¶</a></dt>
+<dd><p>Cross-version (cocotb 2.0/2.1+) and cross-language packed vector handle type.</p>
+<p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">LogicArrayObject</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">PackedObject</span></code>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">Any</span></code>]</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.Direction">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">Direction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/spec.html#Direction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.spec.Direction" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<p>Signal ownership direction relative to initiator and target roles.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.Direction.is_driven_by">
+<span class="sig-name descname"><span class="pre">is_driven_by</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">role</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/spec.html#Direction.is_driven_by"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.spec.Direction.is_driven_by" title="Link to this definition">¶</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if a component with <code class="docutils literal notranslate"><span class="pre">role</span></code> may drive this signal.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>role</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.Role" title="cocotb_bfm.bus.spec.Role"><em>Role</em></a>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.Role">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">Role</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/spec.html#Role"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.spec.Role" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<p>Role played by a component attached to a bus.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.SignalSpec">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">SignalSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">attr_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hdl_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expected_types</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optional</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">MISSING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aliases</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Direction.UNSPECIFIED</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idle_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">MISSING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/spec.html#SignalSpec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.spec.SignalSpec" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Introspectable metadata for a single signal declared on a <code class="xref py py-class docutils literal notranslate"><span class="pre">Bus</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>attr_name</strong> (<em>str</em>)</p></li>
+<li><p><strong>hdl_name</strong> (<em>str</em>)</p></li>
+<li><p><strong>expected_types</strong> (<em>tuple</em><em>[</em><em>type</em><em>[</em><em>Any</em><em>]</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>optional</strong> (<em>bool</em>)</p></li>
+<li><p><strong>has_default</strong> (<em>bool</em>)</p></li>
+<li><p><strong>default</strong> (<em>Any</em>)</p></li>
+<li><p><strong>aliases</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>direction</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.Direction" title="cocotb_bfm.bus.spec.Direction"><em>Direction</em></a>)</p></li>
+<li><p><strong>width</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>min_width</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>max_width</strong> (<em>int</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>idle_value</strong> (<em>Any</em>)</p></li>
+<li><p><strong>description</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.SignalSpec.candidate_names">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">candidate_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cocotb_bfm.bus.spec.SignalSpec.candidate_names" title="Link to this definition">¶</a></dt>
+<dd><p>Return all HDL names to attempt in priority order.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.SignalSpec.has_idle_value">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">has_idle_value</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="headerlink" href="#cocotb_bfm.bus.spec.SignalSpec.has_idle_value" title="Link to this definition">¶</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if an explicit idle value was configured.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.SubBusSpec">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">SubBusSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">attr_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bus_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hdl_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optional</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">MISSING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aliases</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/spec.html#SubBusSpec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.spec.SubBusSpec" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Introspectable metadata for a nested sub-bus declared on a <code class="xref py py-class docutils literal notranslate"><span class="pre">Bus</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>attr_name</strong> (<em>str</em>)</p></li>
+<li><p><strong>bus_type</strong> (<em>type</em><em>[</em><a class="reference internal" href="#cocotb_bfm.bus.base.Bus" title="cocotb_bfm.bus.base.Bus"><em>Bus</em></a><em>]</em>)</p></li>
+<li><p><strong>hdl_name</strong> (<em>str</em>)</p></li>
+<li><p><strong>optional</strong> (<em>bool</em>)</p></li>
+<li><p><strong>has_default</strong> (<em>bool</em>)</p></li>
+<li><p><strong>default</strong> (<em>Any</em>)</p></li>
+<li><p><strong>separator</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>aliases</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>description</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.SubBusSpec.candidate_names">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">candidate_names</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#cocotb_bfm.bus.spec.SubBusSpec.candidate_names" title="Link to this definition">¶</a></dt>
+<dd><p>Return all HDL names/prefixes to attempt in priority order.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.signal">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">hdl_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aliases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cocotb_bfm.bus.spec.Direction" title="cocotb_bfm.bus.spec.Direction"><span class="pre">Direction</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">Direction.UNSPECIFIED</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idle_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MISSING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="reference internal" href="../_modules/cocotb_bfm/bus/spec.html#signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.spec.signal" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DefaultT</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hdl_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aliases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#cocotb_bfm.bus.spec.Direction" title="cocotb_bfm.bus.spec.Direction"><span class="pre">Direction</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">Direction.UNSPECIFIED</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">idle_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MISSING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DefaultT</span></span></span></dt>
+<dd><p>Declare signal metadata on a <code class="xref py py-class docutils literal notranslate"><span class="pre">Bus</span></code> subclass.</p>
+<p>Recognized as a PEP 681 <code class="docutils literal notranslate"><span class="pre">dataclass_transform</span></code> field specifier so static type
+checkers (<code class="docutils literal notranslate"><span class="pre">mypy</span></code>, <code class="docutils literal notranslate"><span class="pre">ty</span></code>, <code class="docutils literal notranslate"><span class="pre">pyright</span></code>, Pylance) preserve exact handle types and
+optionality on the resulting <code class="docutils literal notranslate"><span class="pre">Bus</span></code> class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>default</strong> (<em>Any</em>) – Default value when omitted from direct construction (typically <code class="docutils literal notranslate"><span class="pre">None</span></code>
+for optional signals). Omit for required signals.</p></li>
+<li><p><strong>hdl_name</strong> (<em>str</em><em> | </em><em>None</em>) – Explicit HDL signal name if it differs from the Python attribute name.</p></li>
+<li><p><strong>aliases</strong> (<em>Sequence</em><em>[</em><em>str</em><em>]</em>) – Additional fallback HDL signal names to try during resolution.</p></li>
+<li><p><strong>direction</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.Direction" title="cocotb_bfm.bus.spec.Direction"><em>Direction</em></a>) – Ownership <a class="reference internal" href="#cocotb_bfm.bus.spec.Direction" title="cocotb_bfm.bus.spec.Direction"><code class="xref py py-class docutils literal notranslate"><span class="pre">Direction</span></code></a> relative to initiator/target.</p></li>
+<li><p><strong>width</strong> (<em>int</em><em> | </em><em>None</em>) – Exact required bit width (validated at bind time when provided).</p></li>
+<li><p><strong>min_width</strong> (<em>int</em><em> | </em><em>None</em>) – Minimum allowed bit width (validated at bind time when provided).</p></li>
+<li><p><strong>max_width</strong> (<em>int</em><em> | </em><em>None</em>) – Maximum allowed bit width (validated at bind time when provided).</p></li>
+<li><p><strong>idle_value</strong> (<em>Any</em>) – Value driven by <code class="xref py py-meth docutils literal notranslate"><span class="pre">Bus.drive_idle()</span></code> when resetting/initializing.</p></li>
+<li><p><strong>description</strong> (<em>str</em>) – Optional human-readable documentation string.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Any</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.spec.sub_bus">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">sub_bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">hdl_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aliases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="reference internal" href="../_modules/cocotb_bfm/bus/spec.html#sub_bus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.spec.sub_bus" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.spec.</span></span><span class="sig-name descname"><span class="pre">sub_bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DefaultT</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hdl_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aliases</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DefaultT</span></span></span></dt>
+<dd><p>Declare nested sub-bus metadata on a <code class="xref py py-class docutils literal notranslate"><span class="pre">Bus</span></code> subclass.</p>
+<p>Recognized as a PEP 681 <code class="docutils literal notranslate"><span class="pre">dataclass_transform</span></code> field specifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>default</strong> (<em>Any</em>)</p></li>
+<li><p><strong>hdl_name</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>aliases</strong> (<em>Sequence</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>separator</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>description</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Any</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-cocotb_bfm.bus.packed">
+<span id="packedstruct-bitfield-codecs"></span><h2><code class="docutils literal notranslate"><span class="pre">PackedStruct</span></code> Bitfield Codecs<a class="headerlink" href="#module-cocotb_bfm.bus.packed" title="Link to this heading">¶</a></h2>
+<p>Statically typed, immutable SystemVerilog packed-struct codec for cocotb 2.0.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.BitFieldSpec">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.packed.</span></span><span class="sig-name descname"><span class="pre">BitFieldSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lsb</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">msb</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">signed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">MISSING</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enum_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#BitFieldSpec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.BitFieldSpec" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Bit-slice layout for one <a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct" title="cocotb_bfm.bus.packed.PackedStruct"><code class="xref py py-class docutils literal notranslate"><span class="pre">PackedStruct</span></code></a> field (MSB-first SV order).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>)</p></li>
+<li><p><strong>width</strong> (<em>int</em>)</p></li>
+<li><p><strong>lsb</strong> (<em>int</em>)</p></li>
+<li><p><strong>msb</strong> (<em>int</em>)</p></li>
+<li><p><strong>signed</strong> (<em>bool</em>)</p></li>
+<li><p><strong>default</strong> (<em>Any</em>)</p></li>
+<li><p><strong>enum_type</strong> (<em>type</em><em>[</em><em>IntEnum</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.BitFieldSpec.has_default">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">has_default</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><a class="headerlink" href="#cocotb_bfm.bus.packed.BitFieldSpec.has_default" title="Link to this definition">¶</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if an explicit default value was declared.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.bitfield">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.packed.</span></span><span class="sig-name descname"><span class="pre">bitfield</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">signed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enum</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#bitfield"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.bitfield" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.packed.</span></span><span class="sig-name descname"><span class="pre">bitfield</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">signed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enum</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">type</span><span class="p"><span class="pre">[</span></span><span class="pre">_EnumT</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">_EnumT</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.packed.</span></span><span class="sig-name descname"><span class="pre">bitfield</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">_DefaultT</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">signed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enum</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">type</span><span class="p"><span class="pre">[</span></span><span class="pre">IntEnum</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">_DefaultT</span></span></span></dt>
+<dd><p>Declare a bitfield on a <a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct" title="cocotb_bfm.bus.packed.PackedStruct"><code class="xref py py-class docutils literal notranslate"><span class="pre">PackedStruct</span></code></a> (MSB-first SV packed order).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>width</strong> (<em>int</em>) – Field width in bits (must be &gt;= 1).</p></li>
+<li><p><strong>default</strong> (<em>Any</em>) – Explicit default integer/IntEnum making this field optional in both
+static type checking (PEP 681) and runtime construction.</p></li>
+<li><p><strong>signed</strong> (<em>bool</em>) – Interpret the bitfield as two’s-complement signed on unpack.</p></li>
+<li><p><strong>enum</strong> (<em>type</em><em>[</em><em>IntEnum</em><em>] </em><em>| </em><em>None</em>) – Optional <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code> subclass inferred automatically from
+annotations or specified explicitly for typed enum fields.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Any</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.packed.</span></span><span class="sig-name descname"><span class="pre">PackedStruct</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Statically typed, immutable codec for SystemVerilog <code class="docutils literal notranslate"><span class="pre">struct</span> <span class="pre">packed</span></code> signals.</p>
+<p>Declare fields in the exact <strong>MSB-to-LSB</strong> order of the SystemVerilog
+<code class="docutils literal notranslate"><span class="pre">typedef</span> <span class="pre">struct</span> <span class="pre">packed</span></code> declaration:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">CsrMeta</span><span class="p">(</span><span class="n">PackedStruct</span><span class="p">):</span>
+    <span class="n">tag</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">bitfield</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">priv</span><span class="p">:</span> <span class="n">PrivLevel</span> <span class="o">=</span> <span class="n">bitfield</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">PrivLevel</span><span class="o">.</span><span class="n">USER</span><span class="p">)</span>
+    <span class="n">enable</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">bitfield</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">irq_en</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">bitfield</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>args</strong> (<em>Any</em>)</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Construct an immutable packed struct and range-check every bitfield.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>args</strong> (<em>Any</em>)</p></li>
+<li><p><strong>kwargs</strong> (<em>Any</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.total_width">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">total_width</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.total_width"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.total_width" title="Link to this definition">¶</a></dt>
+<dd><p>Total bit width of the packed struct.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.bitfields">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">bitfields</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.bitfields"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.bitfields" title="Link to this definition">¶</a></dt>
+<dd><p>Ordered bitfield layout specifications (MSB to LSB).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[<a class="reference internal" href="#cocotb_bfm.bus.packed.BitFieldSpec" title="cocotb_bfm.bus.packed.BitFieldSpec"><em>BitFieldSpec</em></a>, …]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.to_int">
+<span class="sig-name descname"><span class="pre">to_int</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.to_int"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.to_int" title="Link to this definition">¶</a></dt>
+<dd><p>Pack all fields into a single unsigned integer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.to_logic_array">
+<span class="sig-name descname"><span class="pre">to_logic_array</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.to_logic_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.to_logic_array" title="Link to this definition">¶</a></dt>
+<dd><p>Pack all fields into a cocotb 2.0 <code class="xref py py-class docutils literal notranslate"><span class="pre">LogicArray</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>LogicArray</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.unpack">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">unpack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.unpack"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.unpack" title="Link to this definition">¶</a></dt>
+<dd><p>Unpack an integer or <code class="xref py py-class docutils literal notranslate"><span class="pre">LogicArray</span></code> into <code class="docutils literal notranslate"><span class="pre">cls</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<em>int</em><em> | </em><em>LogicArray</em>)</p></li>
+<li><p><strong>source</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Self</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.from_handle">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_handle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">handle</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.from_handle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.from_handle" title="Link to this definition">¶</a></dt>
+<dd><p>Read and unpack a packed-struct handle (<code class="docutils literal notranslate"><span class="pre">PackedObject</span></code> or scope).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>handle</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Self</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.write_handle">
+<span class="sig-name descname"><span class="pre">write_handle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">handle</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">action</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.write_handle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.write_handle" title="Link to this definition">¶</a></dt>
+<dd><p>Pack and drive this struct onto a handle (<code class="docutils literal notranslate"><span class="pre">PackedObject</span></code> or scope).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>handle</strong> (<em>Any</em>)</p></li>
+<li><p><strong>action</strong> (<em>type</em><em>[</em><em>Any</em><em>] </em><em>| </em><em>None</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.packed.PackedStruct.as_dict">
+<span class="sig-name descname"><span class="pre">as_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/packed.html#PackedStruct.as_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.packed.PackedStruct.as_dict" title="Link to this definition">¶</a></dt>
+<dd><p>Return field values as a dictionary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Mapping</em>[str, int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-cocotb_bfm.bus.resolvers">
+<span id="signal-hierarchy-resolvers"></span><h2>Signal &amp; Hierarchy Resolvers<a class="headerlink" href="#module-cocotb_bfm.bus.resolvers" title="Link to this heading">¶</a></h2>
+<p>Pluggable signal resolvers for flat buses, SV interfaces, and custom maps.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.SubBusResolution">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">SubBusResolution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolver</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dedicated_scope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#SubBusResolution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.SubBusResolution" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Outcome of locating a nested sub-bus target scope and child resolver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>resolver</strong> (<a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><em>SignalResolver</em></a>)</p></li>
+<li><p><strong>dedicated_scope</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.list_scope_keys">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">list_scope_keys</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#list_scope_keys"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.list_scope_keys" title="Link to this definition">¶</a></dt>
+<dd><p>Return child object names exposed by a cocotb 2.0 scope handle.</p>
+<p>Uses <code class="docutils literal notranslate"><span class="pre">HierarchyObject._keys()</span></code> when available (standard cocotb 2.0 API),
+falling back to dictionary keys for test mocks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>scope</strong> (<em>Any</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.lookup_child">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">lookup_child</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#lookup_child"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.lookup_child" title="Link to this definition">¶</a></dt>
+<dd><p>Look up an immediate child handle inside <code class="docutils literal notranslate"><span class="pre">scope</span></code> without keyword collisions.</p>
+<p>Prefers cocotb 2.0’s bracket lookup (<code class="docutils literal notranslate"><span class="pre">scope[name]</span></code>) so HDL names such as <code class="docutils literal notranslate"><span class="pre">in</span></code>,
+<code class="docutils literal notranslate"><span class="pre">from</span></code>, or <code class="docutils literal notranslate"><span class="pre">class</span></code> never collide with Python attributes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>name</strong> (<em>str</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Any</em> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.resolve_path">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">resolve_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#resolve_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.resolve_path" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve a dotted/indexed HDL path such as <code class="docutils literal notranslate"><span class="pre">'sub_if.lanes[-1].valid'</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>path</strong> (<em>str</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Any</em> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.format_not_found_error">
+<span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">format_not_found_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bus_cls_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attr_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attempted</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#format_not_found_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.format_not_found_error" title="Link to this definition">¶</a></dt>
+<dd><p>Build an actionable <code class="xref py py-class docutils literal notranslate"><span class="pre">SignalNotFoundError</span></code> with fuzzy suggestions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bus_cls_name</strong> (<em>str</em>)</p></li>
+<li><p><strong>attr_name</strong> (<em>str</em>)</p></li>
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>attempted</strong> (<em>Sequence</em><em>[</em><em>str</em><em>]</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="exceptions.html#cocotb_bfm.exceptions.SignalNotFoundError" title="cocotb_bfm.exceptions.SignalNotFoundError"><em>SignalNotFoundError</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.SignalResolver">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">SignalResolver</span></span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#SignalResolver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ABC</span></code></p>
+<p>Abstract strategy that resolves declared bus signals and nested sub-buses.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.SignalResolver.resolve_signal">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">resolve_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#SignalResolver.resolve_signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.SignalResolver.resolve_signal" title="Link to this definition">¶</a></dt>
+<dd><p>Attempt to resolve <code class="docutils literal notranslate"><span class="pre">spec</span></code> in <code class="docutils literal notranslate"><span class="pre">scope</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A <code class="docutils literal notranslate"><span class="pre">(handle_or_none,</span> <span class="pre">attempted_names)</span></code> tuple.</p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec" title="cocotb_bfm.bus.spec.SignalSpec"><em>SignalSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[<em>Any</em> | None, tuple[str, …]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.SignalResolver.resolve_sub_bus">
+<span class="sig-name descname"><span class="pre">resolve_sub_bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#SignalResolver.resolve_sub_bus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.SignalResolver.resolve_sub_bus" title="Link to this definition">¶</a></dt>
+<dd><p>Return a <a class="reference internal" href="#cocotb_bfm.bus.resolvers.SubBusResolution" title="cocotb_bfm.bus.resolvers.SubBusResolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">SubBusResolution</span></code></a> for <code class="docutils literal notranslate"><span class="pre">spec</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p>Subclasses override this to support nested scopes (e.g., SV sub-interfaces)
+or composed prefixes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec" title="cocotb_bfm.bus.spec.SubBusSpec"><em>SubBusSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SubBusResolution" title="cocotb_bfm.bus.resolvers.SubBusResolution"><em>SubBusResolution</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.InterfaceResolver">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">InterfaceResolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flat_sub_bus_separators</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('_',</span> <span class="pre">'')</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#InterfaceResolver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.InterfaceResolver" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalResolver</span></code></a></p>
+<p>Resolve signals directly inside a SystemVerilog <code class="docutils literal notranslate"><span class="pre">interface</span></code> or scope handle.</p>
+<p>For nested sub-buses, first looks for a child scope handle (e.g. <code class="docutils literal notranslate"><span class="pre">dut.axi.aw</span></code>).
+If no child scope exists, falls back cleanly to prefixed members inside the same
+interface (e.g., <code class="docutils literal notranslate"><span class="pre">dut.axi_if.awvalid</span></code> or <code class="docutils literal notranslate"><span class="pre">dut.axi_if.aw_valid</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>flat_sub_bus_separators</strong> (<em>Sequence</em><em>[</em><em>str</em><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.InterfaceResolver.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flat_sub_bus_separators</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('_',</span> <span class="pre">'')</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#InterfaceResolver.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.InterfaceResolver.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Initialize an interface/scope resolver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+<li><p><strong>flat_sub_bus_separators</strong> (<em>Sequence</em><em>[</em><em>str</em><em>]</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.InterfaceResolver.resolve_signal">
+<span class="sig-name descname"><span class="pre">resolve_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#InterfaceResolver.resolve_signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.InterfaceResolver.resolve_signal" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve a signal directly by candidate name on <code class="docutils literal notranslate"><span class="pre">scope</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec" title="cocotb_bfm.bus.spec.SignalSpec"><em>SignalSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>Any</em> | None, tuple[str, …]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.InterfaceResolver.resolve_sub_bus">
+<span class="sig-name descname"><span class="pre">resolve_sub_bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#InterfaceResolver.resolve_sub_bus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.InterfaceResolver.resolve_sub_bus" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve a nested sub-bus scope or fall back to flat prefixed signals.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec" title="cocotb_bfm.bus.spec.SubBusSpec"><em>SubBusSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SubBusResolution" title="cocotb_bfm.bus.resolvers.SubBusResolution"><em>SubBusResolution</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.PrefixResolver">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">PrefixResolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'_'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">suffix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#PrefixResolver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.PrefixResolver" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalResolver</span></code></a></p>
+<p>Resolve signals using <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;&lt;separator&gt;&lt;signal&gt;&lt;suffix&gt;</span></code> naming.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>prefix</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>separator</strong> (<em>str</em>)</p></li>
+<li><p><strong>suffix</strong> (<em>str</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.PrefixResolver.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'_'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">suffix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#PrefixResolver.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.PrefixResolver.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Initialize a prefix/suffix naming resolver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>prefix</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>separator</strong> (<em>str</em>)</p></li>
+<li><p><strong>suffix</strong> (<em>str</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.PrefixResolver.resolve_signal">
+<span class="sig-name descname"><span class="pre">resolve_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#PrefixResolver.resolve_signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.PrefixResolver.resolve_signal" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve a signal using <code class="docutils literal notranslate"><span class="pre">&lt;prefix&gt;&lt;separator&gt;&lt;candidate&gt;&lt;suffix&gt;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec" title="cocotb_bfm.bus.spec.SignalSpec"><em>SignalSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>Any</em> | None, tuple[str, …]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.PrefixResolver.resolve_sub_bus">
+<span class="sig-name descname"><span class="pre">resolve_sub_bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#PrefixResolver.resolve_sub_bus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.PrefixResolver.resolve_sub_bus" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve a flat prefixed sub-bus under <code class="docutils literal notranslate"><span class="pre">scope</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec" title="cocotb_bfm.bus.spec.SubBusSpec"><em>SubBusSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SubBusResolution" title="cocotb_bfm.bus.resolvers.SubBusResolution"><em>SubBusResolution</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.MappingResolver">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">MappingResolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mapping</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#MappingResolver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.MappingResolver" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalResolver</span></code></a></p>
+<p>Resolve signals via an explicit map of <code class="docutils literal notranslate"><span class="pre">attr_name</span> <span class="pre">-&gt;</span> <span class="pre">hdl_path_or_handle</span></code>.</p>
+<p>Supports:
+- Direct pre-resolved handles (any <code class="docutils literal notranslate"><span class="pre">SimHandleBase</span></code> or non-string object).
+- String HDL paths (including dotted/indexed paths like <code class="docutils literal notranslate"><span class="pre">&quot;rx_if.lanes[0].data&quot;</span></code>).
+- Nested dicts for sub-buses (e.g., <code class="docutils literal notranslate"><span class="pre">{&quot;aw&quot;:</span> <span class="pre">{&quot;valid&quot;:</span> <span class="pre">&quot;aw_vld&quot;,</span> <span class="pre">...}}</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mapping</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.MappingResolver.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mapping</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#MappingResolver.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.MappingResolver.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Initialize an explicit attribute-to-path/handle mapping resolver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mapping</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.MappingResolver.resolve_signal">
+<span class="sig-name descname"><span class="pre">resolve_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#MappingResolver.resolve_signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.MappingResolver.resolve_signal" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve <code class="docutils literal notranslate"><span class="pre">spec</span></code> from the explicit mapping.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec" title="cocotb_bfm.bus.spec.SignalSpec"><em>SignalSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>Any</em> | None, tuple[str, …]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.MappingResolver.resolve_sub_bus">
+<span class="sig-name descname"><span class="pre">resolve_sub_bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#MappingResolver.resolve_sub_bus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.MappingResolver.resolve_sub_bus" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve a sub-bus from a nested dict, path string, or scope handle.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec" title="cocotb_bfm.bus.spec.SubBusSpec"><em>SubBusSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SubBusResolution" title="cocotb_bfm.bus.resolvers.SubBusResolution"><em>SubBusResolution</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.RegexResolver">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">RegexResolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pattern</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#RegexResolver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.RegexResolver" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalResolver</span></code></a></p>
+<p>Resolve signals by matching scope keys against a regular expression.</p>
+<p>The regex must contain either a named group <code class="docutils literal notranslate"><span class="pre">(?P&lt;signal&gt;...)</span></code> or at least one
+capturing group whose value is matched against each signal’s candidate names.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pattern</strong> (<em>str</em><em> | </em><em>re.Pattern</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.RegexResolver.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pattern</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_insensitive</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#RegexResolver.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.RegexResolver.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Initialize a regex-based signal resolver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pattern</strong> (<em>str</em><em> | </em><em>Pattern</em><em>[</em><em>str</em><em>]</em>)</p></li>
+<li><p><strong>case_insensitive</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.RegexResolver.resolve_signal">
+<span class="sig-name descname"><span class="pre">resolve_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#RegexResolver.resolve_signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.RegexResolver.resolve_signal" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve <code class="docutils literal notranslate"><span class="pre">spec</span></code> by matching <code class="docutils literal notranslate"><span class="pre">scope</span></code> keys against <code class="docutils literal notranslate"><span class="pre">self.pattern</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec" title="cocotb_bfm.bus.spec.SignalSpec"><em>SignalSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>Any</em> | None, tuple[str, …]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.RegexResolver.resolve_sub_bus">
+<span class="sig-name descname"><span class="pre">resolve_sub_bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#RegexResolver.resolve_sub_bus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.RegexResolver.resolve_sub_bus" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve a nested scope or regex-captured prefixed sub-bus.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec" title="cocotb_bfm.bus.spec.SubBusSpec"><em>SubBusSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SubBusResolution" title="cocotb_bfm.bus.resolvers.SubBusResolution"><em>SubBusResolution</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.CompositeResolver">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cocotb_bfm.bus.resolvers.</span></span><span class="sig-name descname"><span class="pre">CompositeResolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resolvers</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#CompositeResolver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.CompositeResolver" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalResolver</span></code></a></p>
+<p>Try multiple resolvers in order, returning the first match.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>resolvers</strong> (<em>Sequence</em><em>[</em><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><em>SignalResolver</em></a><em>]</em>)</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.CompositeResolver.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resolvers</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#CompositeResolver.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.CompositeResolver.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Initialize a composite resolver trying <code class="docutils literal notranslate"><span class="pre">resolvers</span></code> in order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>resolvers</strong> (<em>Sequence</em><em>[</em><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver" title="cocotb_bfm.bus.resolvers.SignalResolver"><em>SignalResolver</em></a><em>]</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.CompositeResolver.resolve_signal">
+<span class="sig-name descname"><span class="pre">resolve_signal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#CompositeResolver.resolve_signal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.CompositeResolver.resolve_signal" title="Link to this definition">¶</a></dt>
+<dd><p>Return the first signal match across child resolvers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec" title="cocotb_bfm.bus.spec.SignalSpec"><em>SignalSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[<em>Any</em> | None, tuple[str, …]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="cocotb_bfm.bus.resolvers.CompositeResolver.resolve_sub_bus">
+<span class="sig-name descname"><span class="pre">resolve_sub_bus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/cocotb_bfm/bus/resolvers.html#CompositeResolver.resolve_sub_bus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cocotb_bfm.bus.resolvers.CompositeResolver.resolve_sub_bus" title="Link to this definition">¶</a></dt>
+<dd><p>Compose sub-bus resolutions across child resolvers (preserving overrides).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scope</strong> (<em>Any</em>)</p></li>
+<li><p><strong>spec</strong> (<a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec" title="cocotb_bfm.bus.spec.SubBusSpec"><em>SubBusSpec</em></a>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SubBusResolution" title="cocotb_bfm.bus.resolvers.SubBusResolution"><em>SubBusResolution</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="components.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Components, Drivers, Monitors &amp; Reset</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Home</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, cocotb-bfm contributors
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Bus, PackedStruct &amp; Signal Resolvers</a><ul>
+<li><a class="reference internal" href="#module-cocotb_bfm.bus.base">Typed <code class="docutils literal notranslate"><span class="pre">Bus</span></code> Definitions</a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus"><code class="docutils literal notranslate"><span class="pre">Bus</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.__init__"><code class="docutils literal notranslate"><span class="pre">Bus.__init__()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.signal_specs"><code class="docutils literal notranslate"><span class="pre">Bus.signal_specs()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.sub_bus_specs"><code class="docutils literal notranslate"><span class="pre">Bus.sub_bus_specs()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.from_resolver"><code class="docutils literal notranslate"><span class="pre">Bus.from_resolver()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.from_interface"><code class="docutils literal notranslate"><span class="pre">Bus.from_interface()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.from_interface_array"><code class="docutils literal notranslate"><span class="pre">Bus.from_interface_array()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.from_interface_map"><code class="docutils literal notranslate"><span class="pre">Bus.from_interface_map()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.from_prefix"><code class="docutils literal notranslate"><span class="pre">Bus.from_prefix()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.from_entity"><code class="docutils literal notranslate"><span class="pre">Bus.from_entity()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.from_mapping"><code class="docutils literal notranslate"><span class="pre">Bus.from_mapping()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.from_regex"><code class="docutils literal notranslate"><span class="pre">Bus.from_regex()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.signals"><code class="docutils literal notranslate"><span class="pre">Bus.signals()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.present_signals"><code class="docutils literal notranslate"><span class="pre">Bus.present_signals()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.missing_optional_signals"><code class="docutils literal notranslate"><span class="pre">Bus.missing_optional_signals()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.sample"><code class="docutils literal notranslate"><span class="pre">Bus.sample()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.drive"><code class="docutils literal notranslate"><span class="pre">Bus.drive()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.base.Bus.drive_idle"><code class="docutils literal notranslate"><span class="pre">Bus.drive_idle()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-cocotb_bfm.bus.spec">Signal &amp; Sub-Bus Descriptors</a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.VectorObject"><code class="docutils literal notranslate"><span class="pre">VectorObject</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.Direction"><code class="docutils literal notranslate"><span class="pre">Direction</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.Direction.is_driven_by"><code class="docutils literal notranslate"><span class="pre">Direction.is_driven_by()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.Role"><code class="docutils literal notranslate"><span class="pre">Role</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec"><code class="docutils literal notranslate"><span class="pre">SignalSpec</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec.candidate_names"><code class="docutils literal notranslate"><span class="pre">SignalSpec.candidate_names</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.SignalSpec.has_idle_value"><code class="docutils literal notranslate"><span class="pre">SignalSpec.has_idle_value</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec"><code class="docutils literal notranslate"><span class="pre">SubBusSpec</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.SubBusSpec.candidate_names"><code class="docutils literal notranslate"><span class="pre">SubBusSpec.candidate_names</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.signal"><code class="docutils literal notranslate"><span class="pre">signal()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.spec.sub_bus"><code class="docutils literal notranslate"><span class="pre">sub_bus()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-cocotb_bfm.bus.packed"><code class="docutils literal notranslate"><span class="pre">PackedStruct</span></code> Bitfield Codecs</a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.BitFieldSpec"><code class="docutils literal notranslate"><span class="pre">BitFieldSpec</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.BitFieldSpec.has_default"><code class="docutils literal notranslate"><span class="pre">BitFieldSpec.has_default</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.bitfield"><code class="docutils literal notranslate"><span class="pre">bitfield()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct"><code class="docutils literal notranslate"><span class="pre">PackedStruct</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.__init__"><code class="docutils literal notranslate"><span class="pre">PackedStruct.__init__()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.total_width"><code class="docutils literal notranslate"><span class="pre">PackedStruct.total_width()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.bitfields"><code class="docutils literal notranslate"><span class="pre">PackedStruct.bitfields()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.to_int"><code class="docutils literal notranslate"><span class="pre">PackedStruct.to_int()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.to_logic_array"><code class="docutils literal notranslate"><span class="pre">PackedStruct.to_logic_array()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.unpack"><code class="docutils literal notranslate"><span class="pre">PackedStruct.unpack()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.from_handle"><code class="docutils literal notranslate"><span class="pre">PackedStruct.from_handle()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.write_handle"><code class="docutils literal notranslate"><span class="pre">PackedStruct.write_handle()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.packed.PackedStruct.as_dict"><code class="docutils literal notranslate"><span class="pre">PackedStruct.as_dict()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-cocotb_bfm.bus.resolvers">Signal &amp; Hierarchy Resolvers</a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SubBusResolution"><code class="docutils literal notranslate"><span class="pre">SubBusResolution</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.list_scope_keys"><code class="docutils literal notranslate"><span class="pre">list_scope_keys()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.lookup_child"><code class="docutils literal notranslate"><span class="pre">lookup_child()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.resolve_path"><code class="docutils literal notranslate"><span class="pre">resolve_path()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.format_not_found_error"><code class="docutils literal notranslate"><span class="pre">format_not_found_error()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver"><code class="docutils literal notranslate"><span class="pre">SignalResolver</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver.resolve_signal"><code class="docutils literal notranslate"><span class="pre">SignalResolver.resolve_signal()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.SignalResolver.resolve_sub_bus"><code class="docutils literal notranslate"><span class="pre">SignalResolver.resolve_sub_bus()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.InterfaceResolver"><code class="docutils literal notranslate"><span class="pre">InterfaceResolver</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.InterfaceResolver.__init__"><code class="docutils literal notranslate"><span class="pre">InterfaceResolver.__init__()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.InterfaceResolver.resolve_signal"><code class="docutils literal notranslate"><span class="pre">InterfaceResolver.resolve_signal()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.InterfaceResolver.resolve_sub_bus"><code class="docutils literal notranslate"><span class="pre">InterfaceResolver.resolve_sub_bus()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.PrefixResolver"><code class="docutils literal notranslate"><span class="pre">PrefixResolver</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.PrefixResolver.__init__"><code class="docutils literal notranslate"><span class="pre">PrefixResolver.__init__()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.PrefixResolver.resolve_signal"><code class="docutils literal notranslate"><span class="pre">PrefixResolver.resolve_signal()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.PrefixResolver.resolve_sub_bus"><code class="docutils literal notranslate"><span class="pre">PrefixResolver.resolve_sub_bus()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.MappingResolver"><code class="docutils literal notranslate"><span class="pre">MappingResolver</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.MappingResolver.__init__"><code class="docutils literal notranslate"><span class="pre">MappingResolver.__init__()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.MappingResolver.resolve_signal"><code class="docutils literal notranslate"><span class="pre">MappingResolver.resolve_signal()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.MappingResolver.resolve_sub_bus"><code class="docutils literal notranslate"><span class="pre">MappingResolver.resolve_sub_bus()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.RegexResolver"><code class="docutils literal notranslate"><span class="pre">RegexResolver</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.RegexResolver.__init__"><code class="docutils literal notranslate"><span class="pre">RegexResolver.__init__()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.RegexResolver.resolve_signal"><code class="docutils literal notranslate"><span class="pre">RegexResolver.resolve_signal()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.RegexResolver.resolve_sub_bus"><code class="docutils literal notranslate"><span class="pre">RegexResolver.resolve_sub_bus()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.CompositeResolver"><code class="docutils literal notranslate"><span class="pre">CompositeResolver</span></code></a><ul>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.CompositeResolver.__init__"><code class="docutils literal notranslate"><span class="pre">CompositeResolver.__init__()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.CompositeResolver.resolve_signal"><code class="docutils literal notranslate"><span class="pre">CompositeResolver.resolve_signal()</span></code></a></li>
+<li><a class="reference internal" href="#cocotb_bfm.bus.resolvers.CompositeResolver.resolve_sub_bus"><code class="docutils literal notranslate"><span class="pre">CompositeResolver.resolve_sub_bus()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/version-switcher.js?v=0d18e9ec"></script>
+    </body>
+</html>

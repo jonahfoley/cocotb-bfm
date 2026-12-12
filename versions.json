@@ -1,0 +1,9 @@
+{
+  "default": "latest",
+  "versions": [
+    {
+      "name": "latest",
+      "label": "latest (main)"
+    }
+  ]
+}
